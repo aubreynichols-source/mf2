@@ -1,0 +1,16 @@
+# Render blueprint: one web service that serves the site and runs multiplayer (WebSockets).
+services:
+  - type: web
+    name: moneyfront
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MATCH_MINUTES
+        value: "15"
+      - key: MAX_PLAYERS
+        value: "20"

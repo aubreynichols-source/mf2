@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<!--mf-gate--><meta name="robots" content="noindex,nofollow">
+<style>html.mf-locked body>*:not(#mfGate){display:none!important}html.mf-locked body{overflow:hidden}
+#mfGate{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at 50% 30%,#13241a,#07110d 70%);font-family:'DM Sans',system-ui,sans-serif;color:#edf1e6}
+#mfGate form{width:min(340px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+#mfGate .mk{width:56px;height:56px;background:#b9f55c;color:#07110d;display:grid;place-items:center;font:900 38px/1 'Barlow Condensed',system-ui,sans-serif;transform:skewX(-8deg)}
+#mfGate h1{margin:4px 0 0;font:800 28px/1 'Barlow Condensed',system-ui,sans-serif;letter-spacing:.06em}
+#mfGate p{margin:0;color:#83958a;font-size:14px}
+#mfGate input{width:100%;padding:14px;border-radius:12px;border:1px solid #1f2f27;background:#0d1511;color:#edf1e6;font:700 24px/1 'JetBrains Mono',ui-monospace,monospace;text-align:center;letter-spacing:.4em}
+#mfGate input:focus{outline:2px solid #b9f55c;outline-offset:2px}
+#mfGate button{width:100%;padding:13px;border:0;border-radius:12px;background:#b9f55c;color:#07110d;font:800 15px 'DM Sans',system-ui,sans-serif;cursor:pointer}
+#mfGate .err{color:#ff8a7a;font-size:13px;min-height:18px}
+#mfGate form.shake{animation:mfShake .35s}@keyframes mfShake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+</style>
+<script>
+// Private-preview PIN screen. Keeps casual visitors and scanners out; not real security (the PIN is in this file).
+(function(){
+ var PIN='12345',KEY='mf_gate';
+ try{if(window.self!==window.top||location.protocol==='file:'||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return}catch(e){return}
+ try{if(localStorage.getItem(KEY)==='ok')return}catch(e){}
+ var root=document.documentElement;root.classList.add('mf-locked');
+ function show(){
+  var d=document.createElement('div');d.id='mfGate';
+  d.innerHTML='<form autocomplete="off"><div class="mk">M</div><h1>MONEYFRONT</h1><p>Private preview. Enter the PIN to continue.</p><input type="password" inputmode="numeric" maxlength="12" aria-label="PIN" autofocus><button type="submit">Enter</button><div class="err" role="alert"></div></form>';
+  document.body.appendChild(d);var f=d.querySelector('form'),i=d.querySelector('input'),er=d.querySelector('.err');i.focus();
+  f.addEventListener('submit',function(e){e.preventDefault();
+   if(i.value===PIN){try{localStorage.setItem(KEY,'ok')}catch(_){}d.remove();root.classList.remove('mf-locked');window.dispatchEvent(new Event('resize'))}
+   else{er.textContent='Wrong PIN.';i.value='';f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');i.focus()}});
+ }
+ if(document.body)show();else document.addEventListener('DOMContentLoaded',show);
+})();
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Moneyfront Deposit</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<style>
+/* Moneyfront site system: dark field, lime signal colour, condensed display type. */
+:root{--bg:#0a0f0c;--bg2:#0d1511;--card:#111a15;--card2:#152019;--bd:#1f2f27;--fg:#edf1e6;--mut:#83958a;--lime:#b9f55c;--ink:#07110d;--gold:#ffd34d;--red:#ff8a7a;--sea:#5fb3e8;--violet:#b49cff;
+ --display:'Barlow Condensed',system-ui,sans-serif;--body:'DM Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);display:flex;flex-direction:column}
+a{color:inherit}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(10,15,12,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:21;background:var(--bg)}
+.top-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:22px;padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo i{width:32px;height:32px;background:var(--lime);color:var(--ink);display:grid;place-items:center;font:900 22px var(--display);font-style:normal;transform:skewX(-8deg)}
+.logo b{font:700 21px var(--display);letter-spacing:.06em}
+.nav{display:flex;gap:4px;justify-content:center;min-width:0;overflow-x:auto;scrollbar-width:none}
+.nav a{padding:7px 12px;border-radius:8px;color:var(--mut);text-decoration:none;font-weight:500;white-space:nowrap}
+.nav a:hover{color:var(--fg);background:rgba(255,255,255,.04)}
+.nav a.on{color:var(--fg);background:rgba(185,245,92,.1);box-shadow:inset 0 -2px 0 var(--lime)}
+.bal{justify-self:end;display:flex;align-items:center;gap:8px;padding:6px 12px;border:1px solid var(--bd);border-radius:20px;font:600 13px var(--mono);white-space:nowrap;text-decoration:none}
+.bal::before{content:'';width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,#9945ff,#14f195)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:9px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:600 14px var(--body);cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s,transform .1s}
+.btn:hover{border-color:var(--lime);background:rgba(185,245,92,.06)}
+.btn.pri{background:var(--lime);color:var(--ink);border-color:var(--lime);font-weight:700}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding-block:36px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin:0 0 8px}
+h1{font:900 clamp(38px,6vw,62px)/.95 var(--display);text-transform:uppercase;margin:0;text-wrap:balance}
+h1 em{font-style:normal;color:var(--lime)}
+h2{font:800 26px/1.05 var(--display);text-transform:uppercase;margin:0 0 12px;letter-spacing:.01em}
+.lede{color:var(--mut);max-width:64ch;margin:10px 0 0}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;min-width:0}
+.lbl{font:700 11px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.num{font:800 34px/1 var(--display);font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:13px}
+.mut{color:var(--mut)}
+.grid{display:grid;gap:16px}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font:700 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+td.r,th.r{text-align:right}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 10.5px var(--body);letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:20px;white-space:nowrap}
+.pill.ok{background:rgba(185,245,92,.12);color:var(--lime)}.pill.warn{background:rgba(255,211,77,.12);color:var(--gold)}.pill.bad{background:rgba(255,138,122,.12);color:var(--red)}.pill.info{background:rgba(95,179,232,.12);color:var(--sea)}
+.sample{display:flex;gap:10px;align-items:center;padding:10px 14px;border:1px dashed rgba(255,211,77,.4);border-radius:10px;color:#e6dbb0;font-size:13px;margin-bottom:22px;background:rgba(255,211,77,.04)}
+.sample::before{content:'SAMPLE DATA';font:700 10px var(--body);letter-spacing:.12em;color:var(--ink);background:var(--gold);padding:3px 7px;border-radius:4px;flex-shrink:0}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:middle}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:10px;padding:3px;gap:2px;background:var(--bg2);flex-wrap:wrap}
+.seg button{border:0;background:transparent;color:var(--mut);font:600 13px var(--body);padding:7px 13px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--card2);color:var(--fg);box-shadow:inset 0 0 0 1px var(--bd)}
+input[type=text],input[type=number],select,textarea{background:var(--bg2);border:1px solid var(--bd);color:var(--fg);border-radius:9px;padding:10px 12px;font:500 14px var(--body);width:100%}
+foot{display:block}
+.foot{border-top:1px solid var(--bd);color:var(--mut);font-size:12.5px}
+.foot-in{max-width:1240px;margin:0 auto;display:flex;gap:18px;flex-wrap:wrap;justify-content:space-between;padding-block:18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.foot a{color:var(--mut);text-decoration:none;margin-right:16px}.foot a:hover{color:var(--fg)}
+@media(max-width:760px){.top-in{grid-template-columns:1fr auto;gap:8px 12px;padding-block:10px 8px}.nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:2px;margin-inline:-4px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}.nav a{padding:7px 9px;font-size:14px}.logo b{font-size:18px}.logo i{width:28px;height:28px;font-size:19px}.bal{padding:5px 10px;font-size:12px}.sample{flex-direction:column;align-items:flex-start;gap:8px}main{padding-block:24px 48px}}
+@media(max-width:400px){.nav a{padding:7px 7px;font-size:13.5px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.dep{max-width:560px;margin:0 auto}
+.dep h1{text-align:center}
+.dep .lede{text-align:center;margin:10px auto 26px}
+.box{padding:0;overflow:hidden}
+.amt{padding:26px 24px 18px;text-align:center;border-bottom:1px solid var(--bd)}
+.amt .in{display:flex;align-items:baseline;justify-content:center;gap:10px}
+.amt input{width:5.5ch;min-width:0;background:transparent;border:0;color:var(--fg);font:900 72px/1 var(--display);text-align:right;outline:none;padding:0}
+.amt .unit{font:800 30px var(--display);color:var(--mut)}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.chip{padding:7px 14px;border-radius:20px;border:1px solid var(--bd);background:transparent;color:var(--fg);font:600 13px var(--body);cursor:pointer}
+.chip:hover{border-color:var(--lime)}.chip.on{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+.err{color:var(--red);font-size:13px;min-height:18px;margin-top:10px}
+.wal{padding:18px 24px;border-bottom:1px solid var(--bd)}
+.wl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.wb{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid var(--bd);background:var(--bg2);color:var(--fg);font:600 12.5px var(--body);cursor:pointer}
+.wb:hover{border-color:var(--lime)}
+.wb i{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 16px var(--body);font-style:normal;color:#fff;overflow:hidden}
+.wb i img{width:34px;height:34px}
+.wb small{font-size:10.5px;color:var(--mut);font-weight:600}.wb small.ok{color:var(--lime)}
+.who{display:flex;align-items:center;gap:12px}
+.who .dot{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px rgba(185,245,92,.15);flex-shrink:0}
+.who code{font:600 14px var(--mono)}.who .wbal{margin-left:auto;font:600 13px var(--mono);color:var(--mut)}
+.who button{background:none;border:0;color:var(--mut);text-decoration:underline;font:500 12.5px var(--body);cursor:pointer;padding:0}
+.sum{padding:16px 24px;display:grid;gap:8px;font-size:14px}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum span{color:var(--mut)}.sum b{font:600 13.5px var(--mono)}
+.sum .tot b{color:var(--lime);font-size:15px}
+.cta{padding:0 24px 22px}
+.go{width:100%;padding:16px;font:800 20px var(--display);letter-spacing:.06em;text-transform:uppercase}
+.status{font-size:13.5px;min-height:20px;margin-top:10px;text-align:center;color:var(--mut)}
+.status.ok{color:var(--lime)}.status.bad{color:var(--red)}
+.lock{margin:12px 0 0;font-size:12.5px;color:#e6dbb0;text-align:center}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:20px}
+.hist{list-style:none;margin:0;padding:0;font-size:13.5px}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}.hist li:last-child{border:0}
+.hist a{color:var(--sea);font:500 12px var(--mono);text-decoration:none}
+.trust{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:13.5px;color:var(--mut)}.trust b{color:var(--fg)}
+@media(max-width:560px){.wl{grid-template-columns:repeat(2,minmax(0,1fr))}.below{grid-template-columns:minmax(0,1fr)}.amt input{font-size:60px}}
+</style></head>
+<body>
+<header class="top"><div class="top-in">
+<a class="logo" href="/"><i>M</i><b>MONEYFRONT</b></a>
+<nav class="nav" aria-label="Main"><a href="/game">Play</a><a href="/lobby">Lobby</a><a href="/leaderboard">Leaderboard</a><a href="/create">Create</a><a href="/hideout">Hideout</a><a href="/profile" class=on>Profile</a></nav>
+<a class="bal" href="/profile" title="Your Moneyfront balance">0.00 SOL</a>
+</div></header>
+<main>
+<div class="dep">
+ <p class="eyebrow" style="text-align:center">Deposit · <span id="net">Devnet test SOL</span></p>
+ <h1>Fund your <em>war chest</em></h1>
+ <p class="lede">Send SOL from your own wallet to your Moneyfront balance. Your wallet shows the exact amount before anything moves.</p>
+ <section class="card box" aria-label="Deposit">
+  <div class="amt"><label class="lbl" for="amount">Amount</label>
+   <div class="in"><input id="amount" inputmode="decimal" autocomplete="off" value="0.5" aria-describedby="err"><span class="unit">SOL</span></div>
+   <div class="chips" role="group" aria-label="Quick amounts"><button class="chip" type="button" data-v="0.1">0.1</button><button class="chip" type="button" data-v="0.5">0.5</button><button class="chip" type="button" data-v="1">1</button><button class="chip" type="button" data-v="5">5</button><button class="chip" type="button" data-v="max">Max</button></div>
+   <div class="err" id="err" role="alert"></div></div>
+  <div class="wal"><p class="lbl">From wallet</p>
+   <div class="wl" id="pick">
+    <button class="wb" data-w="phantom" type="button"><i style="background:#ab9ff2">P</i>Phantom<small data-t="phantom">…</small></button>
+    <button class="wb" data-w="trust" type="button"><i style="background:#3375bb">T</i>Trust<small data-t="trust">…</small></button>
+    <button class="wb" data-w="solflare" type="button"><i style="background:#fc5c38">S</i>Solflare<small data-t="solflare">…</small></button>
+    <button class="wb" data-w="backpack" type="button"><i style="background:#e33e3f">B</i>Backpack<small data-t="backpack">…</small></button>
+   </div>
+   <div class="who" id="on" hidden><span class="dot"></span><code id="addr"></code><span class="wbal" id="wbal">…</span><button id="chg" type="button">Change</button></div></div>
+  <div class="sum"><div><span>Network fee</span><b>≈ 0.000005 SOL</b></div><div><span>Moneyfront fee</span><b>0</b></div><div class="tot"><span>Added to your balance</span><b id="get">0.5 SOL</b></div></div>
+  <div class="cta"><button class="btn pri go" id="go" type="button" disabled>Choose a wallet</button>
+   <div class="status" id="status" role="status" aria-live="polite"></div>
+   <p class="lock" id="lock" hidden>Deposits switch on when the Moneyfront treasury address is set. Nothing can be sent yet.</p></div>
+ </section>
+ <div class="below">
+  <section class="card"><p class="lbl">Recent deposits</p><ul class="hist" id="hist"><li class="mut">None yet</li></ul></section>
+  <section class="card"><p class="lbl">Safe by design</p><ul class="trust"><li><b>Your keys stay yours.</b> We never ask for a seed phrase.</li><li><b>One plain transfer</b>, visible on the Solana explorer.</li><li><b>No deposit fee.</b> Only the tiny network fee.</li></ul></section>
+ </div>
+</div>
+</main>
+<footer class="foot"><div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#fair">Fair play</a><a href="/terms#faq">FAQ</a><a href="/math">Game math</a><a href="/settings">Settings</a></div><div>Moneyfront prototype · devnet only · not yet accepting real funds</div></div></footer>
+<script src="https://unpkg.com/@solana/web3.js@1.95.3/lib/index.iife.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'k':String(Math.round(n));
+const sol=n=>(Math.round(n*1000)/1000).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:3})+' SOL';
+try{const b=parseFloat(localStorage.getItem('mf_bal'));if(b>=0)document.querySelector('.bal').textContent=sol(b)}catch(_){}
+
+// ---- Config: set before going live ----
+const CLUSTER='devnet',RPC_URL='https://api.devnet.solana.com',TREASURY='',MIN_SOL=0.05,FEE_RESERVE=0.001;
+const W3=window.solanaWeb3,isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const explorer=sig=>'https://explorer.solana.com/tx/'+sig+(CLUSTER==='mainnet-beta'?'':'?cluster='+CLUSTER);
+let provider=null,walletName='',addr=null,walletSol=null,busy=false;
+$('#net').textContent=CLUSTER==='mainnet-beta'?'Mainnet':'Devnet test SOL';
+const providers={
+ phantom:()=>(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom)?window.phantom.solana:null,
+ trust:()=>(window.trustwallet&&window.trustwallet.solana)||(window.trustWallet&&window.trustWallet.solana)||(window.solana&&(window.solana.isTrust||window.solana.isTrustWallet)?window.solana:null),
+ solflare:()=>(window.solflare&&window.solflare.isSolflare)?window.solflare:null,
+ backpack:()=>(window.backpack&&window.backpack.solana)||null};
+const names={phantom:'Phantom',trust:'Trust Wallet',solflare:'Solflare',backpack:'Backpack'};
+const deep={phantom:u=>'https://phantom.app/ul/browse/'+encodeURIComponent(u)+'?ref='+encodeURIComponent(location.origin),trust:u=>'https://link.trustwallet.com/open_url?coin_id=501&url='+encodeURIComponent(u)};
+// official icons come from the installed wallet itself (Wallet Standard)
+const std=new Map();
+function reg(w){if(w&&w.name&&w.icon){std.set(w.name.toLowerCase(),w);logos()}}
+addEventListener('wallet-standard:register-wallet',e=>{try{e.detail({register:reg})}catch(_){}});
+function logos(){$$('.wb').forEach(b=>{const k=b.dataset.w;let src=null;for(const[n,w]of std)if(n.includes(k))src=w.icon;const i=b.querySelector('i');if(src&&!i.querySelector('img')){const im=document.createElement('img');im.src=src;im.alt='';i.textContent='';i.style.background='transparent';i.appendChild(im)}})}
+function tags(){for(const k in providers){const el=document.querySelector('[data-t='+k+']'),ok=!!providers[k]();el.textContent=ok?'Detected':isMobile&&deep[k]?'Open app':'Not installed';el.className=ok?'ok':''}logos()}
+const short=a=>a.slice(0,4)+'…'+a.slice(-4);
+function status(t,k,html){const s=$('#status');s.className='status'+(k?' '+k:'');html?s.innerHTML=t:s.textContent=t}
+const amount=()=>{const v=parseFloat(String($('#amount').value).replace(',','.'));return isFinite(v)?v:NaN};
+function validate(){const a=amount();if(!(a>0))return'Enter an amount in SOL.';if(a<MIN_SOL)return'The minimum deposit is '+MIN_SOL+' SOL.';if(!/^\d*([.,]\d{0,9})?$/.test($('#amount').value.trim()))return'Use at most 9 decimal places.';if(walletSol!==null&&a>walletSol-FEE_RESERVE)return'Your wallet has '+walletSol.toFixed(4)+' SOL. Leave a little for the fee.';return''}
+function update(){const a=amount(),e=validate(),g=$('#go');
+ $('#get').textContent=a>0?a+' SOL':'–';$('#err').textContent=$('#amount').value?e:'';
+ $$('.chip').forEach(c=>c.classList.toggle('on',c.dataset.v!=='max'&&parseFloat(c.dataset.v)===a));
+ $('#lock').hidden=!!TREASURY;
+ if(!addr){g.disabled=true;g.textContent='Choose a wallet'}else if(!TREASURY){g.disabled=true;g.textContent='Deposits switch on at launch'}else if(!W3){g.disabled=true;g.textContent='Solana library missing'}else if(e){g.disabled=true;g.textContent='Deposit'}else{g.disabled=busy;g.textContent=busy?'Waiting for wallet…':'Deposit '+a+' SOL'}
+ const w=$('#amount');w.style.width=Math.max(2,String(w.value).length+.5)+'ch'}
+async function connect(k){const p=providers[k]();
+ if(!p){if(isMobile&&deep[k]){location.href=deep[k](location.href);return}status(names[k]+' isn’t installed in this browser.','bad');return}
+ try{status('Approve the connection in '+names[k]+'…');const r=await p.connect(),key=(r&&r.publicKey)||p.publicKey;provider=p;walletName=names[k];addr=key.toString();
+  try{sessionStorage.setItem('mf_wallet',addr);sessionStorage.setItem('mf_wallet_name',walletName)}catch(_){}
+  $('#pick').hidden=true;$('#on').hidden=false;$('#addr').textContent=walletName+' · '+short(addr);status('');balance();hist();update()}
+ catch(e){status(/reject|denied|cancel/i.test(String(e&&e.message))?'Connection declined.':'Couldn’t connect: '+(e&&e.message||e),'bad')}}
+const conn=()=>new W3.Connection(RPC_URL,'confirmed');
+async function balance(){if(!addr)return;$('#wbal').textContent='…';try{if(!W3)throw 0;walletSol=(await conn().getBalance(new W3.PublicKey(addr)))/W3.LAMPORTS_PER_SOL;$('#wbal').textContent=walletSol.toFixed(3)+' SOL'}catch(_){walletSol=null;$('#wbal').textContent='balance unavailable'}update()}
+const hk=()=>'mf_deposits_'+(addr||'');
+const load=()=>{try{return JSON.parse(localStorage.getItem(hk())||'[]')}catch(_){return[]}};
+const save=h=>{try{localStorage.setItem(hk(),JSON.stringify(h.slice(0,20)))}catch(_){}};
+function hist(){const h=load(),ul=$('#hist');if(!h.length){ul.innerHTML='<li class="mut">None yet</li>';return}ul.innerHTML='';
+ for(const d of h){const li=document.createElement('li'),a=document.createElement('a');a.href=explorer(d.sig);a.target='_blank';a.rel='noopener';a.textContent=short(d.sig);
+  const l=document.createElement('span');l.textContent=d.sol+' SOL ';l.appendChild(a);const r=document.createElement('span');r.className='pill '+(d.state==='ok'?'ok':d.state==='bad'?'bad':'warn');r.textContent=d.state==='ok'?'Confirmed':d.state==='bad'?'Failed':'Pending';li.append(l,r);ul.appendChild(li)}}
+async function deposit(){if(validate()||!TREASURY||!provider||busy||!W3)return;const s=amount(),lam=Math.round(s*W3.LAMPORTS_PER_SOL);busy=true;update();let sig=null;
+ try{status('Preparing the transfer…');const c=conn(),{blockhash,lastValidBlockHeight}=await c.getLatestBlockhash(),from=new W3.PublicKey(addr);
+  const tx=new W3.Transaction({feePayer:from,blockhash,lastValidBlockHeight}).add(W3.SystemProgram.transfer({fromPubkey:from,toPubkey:new W3.PublicKey(TREASURY),lamports:lam}));
+  status('Approve '+s+' SOL in '+walletName+'…');const r=await provider.signAndSendTransaction(tx);sig=r.signature||r;
+  const h=load();h.unshift({sig,sol:s,t:Date.now(),state:'pend'});save(h);hist();status('Sent. Waiting for confirmation…');
+  const res=await c.confirmTransaction({signature:sig,blockhash,lastValidBlockHeight},'confirmed'),ok=!res.value.err;
+  const h2=load(),d=h2.find(x=>x.sig===sig);if(d)d.state=ok?'ok':'bad';save(h2);hist();
+  status(ok?'Deposit confirmed. <a href="'+explorer(sig)+'" target="_blank" rel="noopener">View on explorer</a>':'The network rejected the transfer. Only the fee was spent.',ok?'ok':'bad',ok);balance()}
+ catch(e){const m=String(e&&e.message||e);status(/reject|denied|cancel/i.test(m)?'You declined in your wallet. Nothing was sent.':sig?'Sent, but confirmation timed out. Check the explorer before trying again.':'Couldn’t send: '+m,'bad')}
+ finally{busy=false;update()}}
+$$('.wb').forEach(b=>b.addEventListener('click',()=>connect(b.dataset.w)));
+$('#chg').addEventListener('click',async()=>{try{provider&&provider.disconnect&&await provider.disconnect()}catch(_){}provider=null;addr=null;walletSol=null;$('#pick').hidden=false;$('#on').hidden=true;hist();update()});
+$$('.chip').forEach(c=>c.addEventListener('click',()=>{$('#amount').value=c.dataset.v==='max'?(walletSol!==null?Math.max(0,Math.floor((walletSol-FEE_RESERVE)*1e4)/1e4):''):c.dataset.v;update()}));
+$('#amount').addEventListener('input',update);$('#go').addEventListener('click',deposit);
+if(!W3)status('The Solana library didn’t load. Check your connection and reload.','bad');
+tags();setTimeout(tags,700);update();
+try{dispatchEvent(new CustomEvent('wallet-standard:app-ready',{detail:{register:reg}}))}catch(_){}
+
+try{const on=document.querySelector('.nav a.on');if(on&&innerWidth<=760){const n=document.querySelector('.nav');n.scrollLeft=Math.max(0,on.offsetLeft-n.clientWidth/2+on.offsetWidth/2)}}catch(_){}
+</script>
+</body></html>
