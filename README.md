@@ -1,4 +1,4 @@
-# MoneyFront
+# Tilewars
 
 A browser territory-conquest strategy game (inspired by OpenFront.io) with SOL buy-ins, a cosmetics shop (the Hideout), and a real-world map maker.
 
@@ -67,7 +67,7 @@ The site pages (everything except `game.html`, `index.html`, `login.html` and `m
 
 ```bash
 cd tools/pages
-python3 p_hideout.py      # writes build/moneyfront-hideout.html
+python3 p_hideout.py      # writes build/tilewars-hideout.html
 ```
 
 Copy the result to `public/<name>.html`. `skins.js` (cosmetics catalogue, prices, ownership, season pass) is shared by the Hideout page and the game; if you change it, paste the same code into `public/game.html` too.

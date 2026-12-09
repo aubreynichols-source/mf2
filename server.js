@@ -1,5 +1,5 @@
 /**
- * Moneyfront server: serves the site and runs multiplayer matches.
+ * Tilewars server: serves the site and runs multiplayer matches.
  *
  *   npm install && npm start      ->  http://localhost:3000
  *
@@ -36,6 +36,29 @@ app.use((req, res, next) => {
   next();
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
+// Waitlist sign-ups (email or phone) with a founder reward choice. Appended to data/waitlist.jsonl.
+const fs = require('fs');
+const WL_DIR = process.env.WAITLIST_DIR || path.join(__dirname, 'data');
+const wlHits = new Map();           // ip -> { n, t } simple rate limit
+app.post('/api/waitlist', express.json({ limit: '2kb' }), (req, res) => {
+  const ip = req.ip || 'x', now = Date.now();
+  const h = wlHits.get(ip);
+  if (h && now - h.t < 60000) { if (++h.n > 5) return res.status(429).json({ error: 'Too many tries. Wait a minute.' }); } else wlHits.set(ip, { n: 1, t: now });
+  const b = req.body || {};
+  const type = b.type === 'phone' ? 'phone' : 'email';
+  let contact = String(b.contact || '').trim().slice(0, 120);
+  if (type === 'email') { if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(contact)) return res.status(400).json({ error: 'Enter a valid email address.' }); contact = contact.toLowerCase(); }
+  else { const d = contact.replace(/[^0-9]/g, ''); if (d.length < 8 || d.length > 15) return res.status(400).json({ error: 'Enter a valid phone number with country code.' }); contact = '+' + d; }
+  const reward = b.reward === 'ship' ? 'ship' : 'trail';
+  const name = cleanName(b.name);
+  try {
+    fs.mkdirSync(WL_DIR, { recursive: true });
+    const file = path.join(WL_DIR, 'waitlist.jsonl');
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').split('\n').some(l => l.includes(JSON.stringify(contact)))) return res.json({ ok: true, dup: true });
+    fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), type, contact, name, reward }) + '\n');
+    res.json({ ok: true });
+  } catch (e) { console.error('waitlist write failed', e); res.status(500).json({ error: 'Could not save. Try again.' }); }
+});
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: 0 }));
 
 const server = http.createServer(app);
@@ -230,6 +253,6 @@ io.on('connection', sock => {
   });
 });
 
-server.listen(PORT, () => console.log(`Moneyfront on http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Tilewars on http://localhost:${PORT}`));
 process.on('uncaughtException', e => console.error('uncaught', e));
 process.on('unhandledRejection', e => console.error('unhandled', e));

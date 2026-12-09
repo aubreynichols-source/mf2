@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+<defs>
+<radialGradient id="bg" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#16301f"/><stop offset="1" stop-color="#060d0a"/></radialGradient>
+<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#b9f55c" stop-opacity=".28"/><stop offset="1" stop-color="#b9f55c" stop-opacity="0"/></radialGradient>
+<pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M60 0H0V60" fill="none" stroke="#b9f55c" stroke-opacity=".06" stroke-width="1"/></pattern>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/>
+<rect width="1600" height="900" fill="url(#grid)"/>
+<ellipse cx="800" cy="420" rx="760" ry="420" fill="url(#glow)"/>
+<g fill="#b9f55c">
+<polygon fill-opacity=".12" points="0,0 420,0 360,170 460,300 300,430 130,380 0,470"/>
+<polygon fill-opacity=".22" points="0,470 130,380 300,430 250,600 100,720 0,700"/>
+<polygon fill-opacity=".10" points="1600,0 1210,0 1280,160 1170,290 1320,400 1470,350 1600,430"/>
+<polygon fill-opacity=".20" points="1600,430 1470,350 1320,400 1380,560 1500,700 1600,690"/>
+<polygon fill-opacity=".16" points="0,900 0,700 100,720 250,600 400,760 330,900"/>
+<polygon fill-opacity=".14" points="1600,900 1600,690 1500,700 1380,560 1260,740 1330,900"/>
+</g>
+<g stroke="#b9f55c" stroke-opacity=".4" stroke-width="3" fill="none">
+<polyline points="0,470 130,380 300,430 360,170 420,0"/>
+<polyline points="1600,430 1470,350 1320,400 1170,290 1280,160 1210,0"/>
+<polyline points="100,720 250,600 400,760 330,900"/>
+<polyline points="1500,700 1380,560 1260,740 1330,900"/>
+</g>
+<g transform="translate(0 -45) translate(800 150) skewX(-8) translate(-800 -150)">
+<rect x="740" y="90" width="120" height="120" fill="#b9f55c"/>
+<polygon fill="#07110d" points="762,106 838,106 838,129 811,129 811,196 789,196 789,129 762,129"/>
+</g>
+<text x="800" y="230" text-anchor="middle" font-family="'DM Sans','Arial',sans-serif" font-weight="700" font-size="26" letter-spacing="14" fill="#b9f55c">TILEWARS IS LIVE</text>
+<text x="800" y="440" text-anchor="middle" font-family="'Barlow Condensed','Impact','Arial Narrow Bold',sans-serif" font-weight="900" font-size="230" letter-spacing="2" fill="#edf1e6">CONQUER</text>
+<text x="800" y="640" text-anchor="middle" font-family="'Barlow Condensed','Impact','Arial Narrow Bold',sans-serif" font-weight="900" font-size="230" letter-spacing="2" fill="#b9f55c">THE MAP.</text>
+<rect x="420" y="700" width="760" height="4" fill="#b9f55c" fill-opacity=".5"/>
+<text x="800" y="765" text-anchor="middle" font-family="'DM Sans','Arial',sans-serif" font-weight="700" font-size="34" letter-spacing="8" fill="#edf1e6">20 PLAYERS  &#183;  ONE MAP  &#183;  ONE WINNER</text>
+<text x="800" y="825" text-anchor="middle" font-family="'DM Sans','Arial',sans-serif" font-weight="700" font-size="26" letter-spacing="6" fill="#7a8d82">FREE TO PLAY  &#183;  IN YOUR BROWSER</text>
+</svg>

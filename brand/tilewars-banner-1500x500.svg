@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500">
+<defs>
+<radialGradient id="bg" cx="50%" cy="40%" r="80%"><stop offset="0" stop-color="#13241a"/><stop offset="1" stop-color="#07110d"/></radialGradient>
+<pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="#b9f55c" stroke-opacity=".06" stroke-width="1"/></pattern>
+</defs>
+<rect width="1500" height="500" fill="url(#bg)"/>
+<rect width="1500" height="500" fill="url(#grid)"/>
+<!-- territory shapes -->
+<g fill="#b9f55c">
+<polygon fill-opacity=".10" points="0,0 330,0 290,120 360,210 250,300 120,270 0,330"/>
+<polygon fill-opacity=".18" points="0,330 120,270 250,300 210,400 90,500 0,500"/>
+<polygon fill-opacity=".08" points="1500,0 1180,0 1230,110 1150,200 1260,290 1380,250 1500,300"/>
+<polygon fill-opacity=".16" points="1500,300 1380,250 1260,290 1300,390 1400,500 1500,500"/>
+<polygon fill-opacity=".05" points="360,210 470,160 520,260 430,330 250,300"/>
+</g>
+<g stroke="#b9f55c" stroke-opacity=".35" stroke-width="2" fill="none">
+<polyline points="0,330 120,270 250,300 360,210 290,120 330,0"/>
+<polyline points="1500,300 1380,250 1260,290 1150,200 1230,110 1180,0"/>
+</g>
+<!-- logo mark -->
+<g transform="translate(470 250) skewX(-8) translate(-470 -250)">
+<rect x="390" y="170" width="160" height="160" fill="#b9f55c"/>
+<polygon fill="#07110d" points="420,190 520,190 520,221 485,221 485,310 455,310 455,221 420,221"/>
+</g>
+<!-- wordmark -->
+<text x="600" y="282" font-family="'Barlow Condensed','Impact','Arial Narrow Bold',sans-serif" font-weight="900" font-size="150" letter-spacing="4" fill="#edf1e6">TILE<tspan fill="#b9f55c">WARS</tspan></text>
+<text x="604" y="345" font-family="'DM Sans','Arial',sans-serif" font-weight="700" font-size="30" letter-spacing="9" fill="#b9f55c">CONQUER THE MAP. TAKE EVERYTHING.</text>
+</svg>

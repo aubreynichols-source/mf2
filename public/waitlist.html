@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang='en'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width, initial-scale=1'>
+<title>Tilewars | Join the waitlist</title>
+<link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap'>
+<style>
+:root{--bg:#0a0f0c;--fg:#edf1e6;--mut:#7a8d82;--card:#111a15;--bd:#1e2e26;--gold:#b9f55c;--ink:#07110d}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#16301f,#060d0a 70%) fixed;color:var(--fg);font:16px/1.6 'DM Sans',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+.wrap{width:min(560px,100%)}
+.mk{width:52px;height:52px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:900 36px/1 'Barlow Condensed',sans-serif;transform:skewX(-8deg);margin:0 auto 14px}
+.eyebrow{text-align:center;color:var(--gold);font-weight:700;font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+h1{text-align:center;font:900 clamp(48px,11vw,84px)/.9 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:10px 0 14px}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{text-align:center;color:var(--mut);margin-bottom:26px}
+form,.done{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:24px}
+label.t{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button,.opt{border:1px solid var(--bd);background:#0d1511;color:var(--mut);padding:11px;border-radius:6px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--gold)}
+input[type=text],input[type=email],input[type=tel]{width:100%;padding:14px;border-radius:6px;border:1px solid var(--bd);background:#0d1511;color:var(--fg);font:500 16px 'DM Sans',sans-serif;margin-bottom:20px}
+input:focus{outline:2px solid var(--gold);outline-offset:1px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.opt{text-align:left;padding:14px;color:var(--fg)}
+.opt b{display:block;font:700 20px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.opt span{font-size:12px;color:var(--mut);font-weight:400}
+.opt.on{border-color:var(--gold);box-shadow:0 0 24px rgba(185,245,92,.15)}
+.opt svg{display:block;width:100%;height:34px;margin-bottom:8px}
+.go{width:100%;padding:15px;border:0;border-radius:6px;background:var(--gold);color:var(--ink);font:800 16px 'DM Sans',sans-serif;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.err{color:#ff8a7a;font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.fine{color:var(--mut);font-size:12px;text-align:center;margin-top:14px}
+.done{text-align:center;display:none}
+.done h2{font:900 40px 'Barlow Condensed',sans-serif;text-transform:uppercase;color:var(--gold)}
+.hp{position:absolute;left:-9999px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class='wrap'>
+<div class='mk'>T</div>
+<div class='eyebrow'>Early access</div>
+<h1>Get in <em>first.</em></h1>
+<p class='lead'>Join the waitlist and lock in an exclusive founder reward, only for people who sign up before launch.</p>
+
+<form id='f' novalidate>
+<label class='t'>How should we reach you?</label>
+<div class='tabs'>
+<button type='button' id='tE' class='on'>Email</button>
+<button type='button' id='tP'>Phone</button>
+</div>
+<input type='email' id='email' placeholder='you@example.com' autocomplete='email'>
+<input type='tel' id='phone' placeholder='+1 555 123 4567' autocomplete='tel' style='display:none'>
+
+<label class='t'>Display name (optional)</label>
+<input type='text' id='name' maxlength='16' placeholder='Your in-game name' autocomplete='nickname'>
+
+<label class='t'>Pick your founder reward</label>
+<div class='opts'>
+<button type='button' class='opt on' data-r='trail'>
+<svg viewBox='0 0 200 34'><defs><linearGradient id='g' x1='0' x2='1'><stop offset='0' stop-color='#b9f55c' stop-opacity='0'/><stop offset='1' stop-color='#b9f55c'/></linearGradient></defs><path d='M0 24 Q60 4 130 17 T190 14' stroke='url(#g)' stroke-width='5' fill='none' stroke-linecap='round'/><circle cx='192' cy='14' r='5' fill='#edf1e6'/></svg>
+<b>Missile trail</b><span>Exclusive founder trail pattern</span></button>
+<button type='button' class='opt' data-r='ship'>
+<svg viewBox='0 0 200 34'><polygon points='60,28 100,4 140,28 100,21' fill='#b9f55c'/><polygon points='100,4 140,28 100,21' fill='#7fbf2e'/></svg>
+<b>Custom ship</b><span>Founder ship skin for your fleet</span></button>
+</div>
+
+<input class='hp' type='text' id='website' tabindex='-1' autocomplete='off' aria-hidden='true'>
+<button class='go' id='go' type='submit'>Join the waitlist</button>
+<div class='err' id='err' role='alert'></div>
+<p class='fine'>Free to play. We will only contact you about launch. No spam. By joining you agree to the <a href='/terms' style='color:var(--gold)'>Terms</a>.</p>
+</form>
+
+<div class='done' id='done'>
+<h2>You are on the list</h2>
+<p class='lead' style='margin:10px 0 0'>Your <b id='rw'></b> is reserved. We will message you the moment the doors open.</p>
+</div>
+</div>
+
+<script src='config.js'></script>
+<script>
+(function(){
+ var mode='email',reward='trail';
+ var $=function(i){return document.getElementById(i)};
+ function setMode(m){mode=m;$('tE').className=m==='email'?'on':'';$('tP').className=m==='phone'?'on':'';$('email').style.display=m==='email'?'':'none';$('phone').style.display=m==='phone'?'':'none';$('err').textContent=''}
+ $('tE').onclick=function(){setMode('email')};
+ $('tP').onclick=function(){setMode('phone')};
+ document.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){reward=b.dataset.r;document.querySelectorAll('.opt').forEach(function(o){o.classList.toggle('on',o===b)})}});
+ $('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var err=$('err');err.textContent='';
+  if($('website').value)return;
+  var contact=(mode==='email'?$('email').value:$('phone').value).trim();
+  if(mode==='email'&&!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(contact)){err.textContent='Enter a valid email address.';return}
+  if(mode==='phone'){var d=contact.replace(/[^0-9]/g,'');if(d.length<8||d.length>15){err.textContent='Enter a valid phone number with country code.';return}}
+  var go=$('go');go.disabled=true;go.textContent='Joining...';
+  fetch((window.MF_SERVER||'')+'/api/waitlist',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:mode,contact:contact,name:$('name').value.trim(),reward:reward})})
+  .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong. Try again.');return j})})
+  .then(function(){$('rw').textContent=reward==='trail'?'exclusive missile trail':'custom founder ship';$('f').style.display='none';$('done').style.display='block'})
+  .catch(function(x){err.textContent=x.message||'Could not reach the server. Try again.';go.disabled=false;go.textContent='Join the waitlist'});
+ });
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 # Render blueprint: one web service that serves the site and runs multiplayer (WebSockets).
 services:
   - type: web
-    name: moneyfront
+    name: tilewars
     runtime: node
     plan: starter
     buildCommand: npm ci --omit=dev
@@ -14,3 +14,9 @@ services:
         value: "15"
       - key: MAX_PLAYERS
         value: "20"
+      - key: WAITLIST_DIR
+        value: /var/data
+    disk:
+      name: tilewars-data
+      mountPath: /var/data
+      sizeGB: 1
