@@ -32,7 +32,7 @@ function makeStub() {
 function createSim() {
   const stub = makeStub();
   const sandbox = {
-    console, URLSearchParams, performance,
+    console, URLSearchParams, performance, MF_HEADLESS: true,
     document: stub, navigator: stub, Image: stub, Audio: stub,
     location: { search: '', hash: '', hostname: 'server', protocol: 'https:', pathname: '/game', origin: '' },
     localStorage: { getItem: () => null, setItem() {}, removeItem() {} },

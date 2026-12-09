@@ -5,12 +5,13 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0f0c">
 <title>Tilewars</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#0a0f0c;--fg:#edf1e6;--mut:#7a8d82;--card:rgba(17,26,21,.92);--bd:#1e2e26;--gold:#b9f55c;--ink:#07110d;box-sizing:border-box}
 *{box-sizing:border-box;margin:0}
-body{background:#1e4a7a;color:var(--fg);font:14px/1.4 'DM Sans',system-ui,sans-serif;overflow:hidden;height:100vh;width:100vw;position:relative}
+body{background:#1e4a7a;color:var(--fg);font:14px/1.4 'DM Sans',system-ui,sans-serif;overflow:hidden;height:100vh;height:100dvh;width:100vw;position:relative;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none;z-index:0}
 .hud-top{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;gap:10px;padding:8px 14px;background:linear-gradient(180deg,rgba(0,0,0,.7) 0%,transparent 100%);pointer-events:none}
 .hud-top>*{pointer-events:auto}
@@ -1366,6 +1367,7 @@ function ui(){
  const pct=me.tiles/landTotal*100,bar=winBar();
  $('#sh').style.width=Math.min(100,pct/bar*100)+'%';
  $('#pn').textContent=me.placed?fmt(me.troops*SEND)+' troops':'';{const gt=fmt(me.gold);if($('#dkGold').textContent!==gt)$('#dkGold').textContent=gt}
+ $('#mapName').textContent=curMap.name+' · Lv '+playerLevel();
  $('#me').textContent=me.placed?(fmt(me.troops)+' troops · '+fmt(me.gold)+' gold · '+pct.toFixed(1)+'% land · win at '+Math.round(bar)+'%'):'';
  renderMenu();tutCheck();
  {const L=units.filter(u=>u.owner===0&&u.type==='launcher'),rd=L.filter(u=>u.cd<=0).length,el=$('#rdy');if(el){const t=L.length?(rd?rd+' ready':Math.ceil(Math.min(...L.map(u=>u.cd))/1000)+'s'):'';if(el.textContent!==t)el.textContent=t;el.classList.toggle('wait',!!L.length&&!rd)}}
@@ -1381,9 +1383,9 @@ function end(leader){
  else if(alive.length===1)title='Victory: last nation standing';
  else title=rows[0]===me?'Time is up: you hold the most land':'Time is up: '+rows[0].name+' holds the most land';
  sfx(/^Victory/.test(title)?'win':'lose');
- const won=/^Victory/.test(title),xpGain=Math.round(100+Math.min(400,(me.tiles/landTotal*100)*4)+(won?300:0)+(rank<=3?100:0)),lv0=passLevel();lsSet('mf_xp',String(xpGet()+xpGain));const lv1=passLevel();
+ const won=/^Victory/.test(title),xpGain=Math.round(100+Math.min(400,(me.tiles/landTotal*100)*4)+(won?300:0)+(rank<=3?100:0)),lv0=passLevel(),pl0=playerLevel();lsSet('mf_xp',String(xpGet()+xpGain));const lv1=passLevel(),pl1=playerLevel(),LI=levelInfo();
  const sec=Math.floor(g.t/1000),list=rows.slice(0,8);if(!list.includes(me))list.push(me);
- $('#end').innerHTML='<h2>'+title+'</h2><p class="note" style="margin:0 0 6px">'+curMap.name+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+diffKey+' AI · you finished #'+rank+' of '+rows.length+'</p><p class="note" style="margin:0 0 8px;color:var(--lime)">+'+xpGain+' season XP'+(lv1>lv0?' · reached pass tier '+lv1+'!':' · pass tier '+lv1)+'</p>'+
+ $('#end').innerHTML='<h2>'+title+'</h2><p class="note" style="margin:0 0 6px">'+curMap.name+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+diffKey+' AI · you finished #'+rank+' of '+rows.length+'</p><p class="note" style="margin:0 0 8px;color:var(--lime)">+'+xpGain+' XP · '+(pl1>pl0?'LEVEL UP! You are now level '+pl1:'Level '+pl1+' ('+LI.into+'/'+LI.span+' XP to next)')+(lv1>lv0?' · reached pass tier '+lv1+'!':' · pass tier '+lv1)+'</p>'+
   '<table><thead><tr><th>#</th><th>Nation</th><th>Land</th><th>Troops</th></tr></thead><tbody>'+
   list.map(p=>'<tr'+(p===me?' style="color:var(--gold);font-weight:700"':'')+'><td>'+(rows.indexOf(p)+1)+'</td><td><i class="sw" style="background:'+PAL[p.id]+'"></i>'+p.name+(p.alive?'':' (out)')+'</td><td>'+(p.tiles/landTotal*100).toFixed(1)+'%</td><td>'+fmt(p.troops)+'</td></tr>').join('')+
   '</tbody></table><button class="end-btn" onclick="document.getElementById(\'end\').style.display=\'none\';init()">New match</button>';
@@ -1526,6 +1528,9 @@ function ownLoad(){let o={};try{o=JSON.parse(lsGet('mf_owned','{}'))||{}}catch(_
 function ownAdd(cat,id){const o=ownLoad();o[cat]=o[cat]||[];if(!o[cat].includes(id))o[cat].push(id);lsSet('mf_owned',JSON.stringify(o))}
 function itemOf(cat,id){return(SKINS[cat]||[]).find(s=>s.id===id)}
 function xpGet(){return Math.max(0,+lsGet('mf_xp','0')||0)}
+// Player level: lifetime XP, no cap. Level n starts at 200*(n-1)^2 XP.
+function playerLevel(xp){return 1+Math.floor(Math.sqrt((xp==null?xpGet():xp)/200))}
+function levelInfo(){const xp=xpGet(),l=playerLevel(xp),a=200*(l-1)*(l-1),b=200*l*l;return{l,xp,into:xp-a,span:b-a}}
 function passLevel(){return Math.min(PASS.tiers,Math.floor(xpGet()/PASS.xpPer))}
 function passPremium(){return ownLoad().pass===PASS.season}
 function passTierOf(cat,id){for(const tr of ['free','prem'])for(const k in PASS[tr]){const r=PASS[tr][k];if(r[0]===cat&&r[1]===id)return{track:tr,tier:+k}}return null}
@@ -1877,7 +1882,7 @@ function mpClick(e,i,o){
   else{sfx('send');flash('Sending '+fmt(send)+' troops'+(tgt===NEUTRAL?' into open land':' against '+P[o].name))}});
 }
 
-if(MP_ON)mpBoot();else if(/[?&]battle/.test(location.search))battleMatch(30);else if(/[?&]watch/.test(location.search))watchMatch();else{init();let seen=false;try{seen=localStorage.getItem('mf_tut_done')==='1'}catch(_){}if(!seen)tutShow(0)}loop();
+if(MP_ON)mpBoot();else if(/[?&]battle/.test(location.search))battleMatch(30);else if(/[?&]watch/.test(location.search))watchMatch();else if(typeof MF_HEADLESS==='undefined'){init();let seen=false;try{seen=localStorage.getItem('mf_tut_done')==='1'}catch(_){}if(!seen)tutShow(0)}loop();
 </script>
 </body>
 </html>

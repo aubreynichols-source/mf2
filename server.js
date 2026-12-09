@@ -12,6 +12,7 @@ const http = require('http');
 const path = require('path');
 const { Server } = require('socket.io');
 const { createSim } = require('./server/sim');
+const accounts = require('./server/accounts');
 
 const PORT = process.env.PORT || 3000;
 const ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean); // empty = same origin only
@@ -29,6 +30,7 @@ const COLS = ['#2f80ed','#e6194b','#3cb44b','#f58231','#ffe119','#46e0e0','#911e
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);          // behind Render's proxy: req.ip is the real visitor, so per-IP limits work
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -36,6 +38,7 @@ app.use((req, res, next) => {
   next();
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
+accounts.mount(app, express);
 // Waitlist sign-ups (email or phone) with a founder reward choice. Appended to data/waitlist.jsonl.
 const fs = require('fs');
 const WL_DIR = process.env.WAITLIST_DIR || path.join(__dirname, 'data');
@@ -170,7 +173,17 @@ function tickRoom(room) {
     if (over && room.phase === 'play') {
       room.phase = 'over'; clearInterval(room.timer);
       broadcast(room, 's', sim.snap());
-      broadcast(room, 'over', { leader: over.leader, results: sim.results() });
+      const finalRes = sim.results();
+      broadcast(room, 'over', { leader: over.leader, results: finalRes });
+      // XP is granted here, on the server, from the real result. Guests earn none.
+      for (const p of room.players) {
+        if (!p.uid || p.pid < 0) continue;
+        const rank = finalRes.findIndex(r => r.id === p.pid) + 1;
+        if (!rank) continue;
+        const r = finalRes[rank - 1], won = over.leader === p.pid;
+        const xp = 100 + Math.min(400, r.share * 100 * 4) + (won ? 300 : 0) + (rank <= 3 ? 100 : 0);
+        try { accounts.grantXp(p.uid, xp); } catch (e) { console.error('grantXp failed', e); }
+      }
       console.log(`[${room.code}] match over`, JSON.stringify(sim.results().slice(0, 3)));
       setTimeout(() => destroyRoom(room), 30000);
       return;
@@ -186,7 +199,15 @@ function tickRoom(room) {
   }
 }
 
+const ipConns = new Map();          // ip -> live socket count (bot protection)
+const MAX_CONNS_PER_IP = +process.env.MAX_CONNS_PER_IP || 6;
 io.on('connection', sock => {
+  const fwd = String(sock.handshake.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean);
+  const ip = fwd.length ? fwd[fwd.length - 1] : sock.handshake.address;
+  const nConn = (ipConns.get(ip) || 0) + 1;
+  if (nConn > MAX_CONNS_PER_IP) { sock.emit('busy', 'Too many connections from your network.'); sock.disconnect(true); return; }
+  ipConns.set(ip, nConn);
+  sock.on('disconnect', () => { const n = (ipConns.get(ip) || 1) - 1; if (n <= 0) ipConns.delete(ip); else ipConns.set(ip, n); });
   let room = null, me = null, cmds = 0, cmdWindow = Date.now();
 
   sock.on('join', data => {
@@ -214,7 +235,8 @@ io.on('connection', sock => {
       room = [...rooms.values()].find(r => r.public && r.phase === 'lobby' && r.players.length < MAX_PLAYERS);
       if (!room) { if (rooms.size >= MAX_ROOMS) { sock.emit('busy', 'The server is full right now. Try again in a minute.'); return; } room = makeRoom(newCode(), true); }
     }
-    me = { token, sock, name: '', col: '', pid: -1 };
+    const acct = accounts.userOf(sock.handshake);   // signed-in account (cookie), or null for guests
+    me = { token, sock, name: '', col: '', pid: -1, uid: acct ? acct.id : null };
     me.name = uniqueName(room, cleanName(data.name), me);
     me.col = pickCol(room, cleanCol(data.col), me);
     room.players.push(me); byToken.set(token, room);
