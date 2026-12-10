@@ -15,9 +15,7 @@ const rockets = s.full().snap.L.missiles.ids.length;
 const steerM = s.cmd(0, { t: 'steer', x: 10, y: 10 });
 for (let t = 0; t < 80; t++) s.step();
 const tank = s.cmd(0, { t: 'tank', i: mine[Math.floor(mine.length / 2)], f: 0.5 });
-const W = s.full().snap; const before = unrle(s.full().owner).filter(v => v === 0).length;
-const tgt = theirs[Math.floor(theirs.length / 2)], w = Math.round(Math.sqrt(own.length * 2)); // rough width guess not needed: use map W from setup
-const info = s.setup ? null : null;
+const before = unrle(s.full().owner).filter(v => v === 0).length;
 const F = s.full(); const MW = Math.round(F.terr.reduce((n, v, k) => k % 2 ? n + v : n, 0) / 1);
 const steerT = s.cmd(0, { t: 'steer', x: 0, y: 0 });
 for (let t = 0; t < 150; t++) s.step();
