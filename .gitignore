@@ -12,3 +12,4 @@ data/
 *.zip
 *.pyc
 __pycache__/
+tools/out/
