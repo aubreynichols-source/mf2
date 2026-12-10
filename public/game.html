@@ -280,7 +280,7 @@ function buildWorld(m){
    if(land+wob*.25<.5){el[i]=.36*Math.max(0,land*1.8);cls[i]=0;continue}
    cls[i]=k===0||k===4?1:k;el[i]=k===3?.86+n4(u,v)*.12:k===2?.62+n3(u,v)*.1:.4+n2(u,v)*.18+n3(u,v)*.08}
  }else{
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H,d=Math.hypot(u-.5,v-.5);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const u=x/W,v=y/H,du=u-.5,dv=v-.5,d=Math.sqrt(du*du+dv*dv);
   let e=n1(u,v)*.5+n2(u,v)*.28+n3(u,v)*.14+n4(u,v)*.08;
   if(kind==='reach')e-=d*.3;else if(kind==='islands')e-=d*.15;el[y*W+x]=e}
  }
@@ -297,8 +297,8 @@ function buildWorld(m){
   terr[i]=h>.72?2:(snow>.5||h>.55)?1:0;
   if(cls)terr[i]=cls[i]===3?2:cls[i]===2?1:0;
  }
- // static colours
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ // static colours (skipped on the headless server: only the browser draws them)
+ if(typeof MF_HEADLESS==='undefined')for(let y=0;y<H;y++)for(let x=0;x<W;x++){
   const i=y*W+x,q3=i*3;let r,gg,b;
   if(isSea(i)){
    const depth=Math.min(1,(thr-el[i])/.08);r=30+(1-depth)*26;gg=72+(1-depth)*36;b=140+(1-depth)*24;
@@ -1746,6 +1746,16 @@ function mpServer(){let s='';try{s=localStorage.getItem('mf_server')||''}catch(_
 function mpName(){let n='';try{n=localStorage.getItem('mf_name')||''}catch(_){}if(!n){n='Player'+Math.floor(1000+Math.random()*9000);try{localStorage.setItem('mf_name',n)}catch(_){}}return n}
 function mpToken(){let t='';try{t=sessionStorage.getItem('mf_token')||''}catch(_){}if(!t){t=Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>b.toString(16).padStart(2,'0')).join('');try{sessionStorage.setItem('mf_token',t)}catch(_){}}return t}
 function mpEsc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// Loading overlay shown while the server builds the match and this page builds the map (about 1-3 s).
+function mpLoading(on,text){
+ let el=document.getElementById('mpLoad');
+ if(!el){
+  if(!on)return;
+  const st=document.createElement('style');st.textContent='#mpLoad{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(ellipse at 50% 40%,#13241a,#07110d 75%);color:#edf1e6;font:700 22px "Barlow Condensed",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase}#mpLoad i{width:46px;height:46px;border:4px solid rgba(185,245,92,.2);border-top-color:#b9f55c;border-radius:50%;animation:mpSpin .8s linear infinite}#mpLoad small{color:#7a8d82;font:500 13px "DM Sans",system-ui,sans-serif;letter-spacing:.04em;text-transform:none}@keyframes mpSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#mpLoad i{animation-duration:2.4s}}';document.head.appendChild(st);
+  el=document.createElement('div');el.id='mpLoad';el.setAttribute('role','status');el.innerHTML='<i></i><span id="mpLoadT"></span><small>Generating the battlefield…</small>';document.body.appendChild(el);
+ }
+ if(on){document.getElementById('mpLoadT').textContent=text||'Loading';el.style.display='flex'}else el.style.display='none';
+}
 function mpBoot(){
  MP={me:0,reg:new Map(),dt:200,tr:new Map(),atk:new Set(),n:0,snaps:0,ready:false};
  for(const id of['pz','sp','go','watch','tradeBtn'])document.getElementById(id).style.display='none';
@@ -1755,7 +1765,7 @@ function mpBoot(){
  const box=document.createElement('div');box.id='mpL';box.innerHTML='<div><h2>Multiplayer lobby</h2><p class="sub" id="mpSub">Connecting…</p><label for="mpNm" style="display:block;color:#9fb0a4;font-size:12px;margin:0 0 4px">Your name</label><input id="mpNm" maxlength="16" autocomplete="off"><ul id="mpPl"></ul><p class="st" id="mpSt"></p><div class="row"><button type="button" id="mpCopy">Copy invite link</button><button type="button" class="go" id="mpGo" hidden>Start now</button></div><p class="sub" style="margin:12px 0 0;font-size:12px">Free test matches. No money is involved.</p></div>';document.body.appendChild(box);
  const nm=document.getElementById('mpNm');nm.value=mpName();
  nm.addEventListener('change',()=>{const v=nm.value.replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,16);if(!v)return;try{localStorage.setItem('mf_name',v)}catch(_){}if(MP.sock)MP.sock.emit('name',v)});
- document.getElementById('mpGo').addEventListener('click',()=>MP.sock&&MP.sock.emit('start'));
+ document.getElementById('mpGo').addEventListener('click',()=>{if(!MP.sock)return;mpLoading(true,'Starting match');MP.sock.emit('start')});
  document.getElementById('mpCopy').addEventListener('click',e=>{const u=location.origin+location.pathname+'?room='+encodeURIComponent(MP.code||'');const done=()=>{e.target.textContent='Link copied';setTimeout(()=>e.target.textContent='Copy invite link',1500)};if(navigator.clipboard)navigator.clipboard.writeText(u).then(done,()=>{$('#mpSub').textContent=u});else $('#mpSub').textContent=u});
  const s=document.createElement('script');s.src=mpServer()+'/socket.io/socket.io.js';
  s.onerror=()=>{$('#mpSub').textContent='The multiplayer server is not reachable. Single-player still works.';$('#mpSt').innerHTML='<a href="/game" style="color:#b9f55c">Play single-player</a>'};
@@ -1770,12 +1780,17 @@ function mpConnect(){
   $('#mpSub').textContent='Room '+L.code+' · '+L.players.length+' of '+L.max+' players';
   $('#mpPl').innerHTML=L.players.map(p=>'<li><i style="background:'+mpEsc(p.col)+'"></i>'+mpEsc(p.name)+(p.you?' (you)':'')+(p.host?' · host':'')+'</li>').join('');
   $('#mpSt').textContent=L.startsIn!=null?'Match starts in '+L.startsIn+'s':L.players.length<L.min?'Waiting for '+(L.min-L.players.length)+' more player'+(L.min-L.players.length===1?'':'s')+'. The host can also start alone.':'';
-  document.getElementById('mpGo').hidden=!L.youHost;$('#msg').textContent=''});
- sock.on('busy',m=>{$('#mpSub').textContent=m||'That match has already started.';$('#mpSt').innerHTML='<a href="/game?mp" style="color:#b9f55c">Join the next open match</a>'});
+  document.getElementById('mpGo').hidden=!L.youHost;$('#msg').textContent='';if(L.startsIn!=null&&L.startsIn<=1)mpLoading(true,'Starting match')});
+ sock.on('busy',m=>{mpLoading(false);$('#mpSub').textContent=m||'That match has already started.';$('#mpSt').innerHTML='<a href="/game?mp" style="color:#b9f55c">Join the next open match</a>'});
  sock.on('full',mpFull);sock.on('s',mpSnap);sock.on('over',mpOver);
 }
 function mpRle(a,out){let k=0;for(let j=0;j<a.length;j+=2){out.fill(a[j],k,k+a[j+1]);k+=a[j+1]}return out}
 function mpFull(F){
+ // Show the loader first and let it paint, then do the heavy map build (it blocks the page for a moment).
+ MP.ready=false;mpLoading(true,'Building the map');
+ setTimeout(()=>{try{mpFullInner(F)}catch(e){console.error(e);$('#msg').textContent='Could not load the match. Reload the page.'}finally{mpLoading(false)}},60);
+}
+function mpFullInner(F){
  document.getElementById('mpL').style.display='none';
  MP.me=F.me;MP.n=F.n;MP.reg=new Map();MP.tr=new Map();MP.atk=new Set();MP.ready=false;
  const idx=Math.max(0,MAPS.findIndex(m=>m.id===F.map)),r0=Math.random;let first=true;

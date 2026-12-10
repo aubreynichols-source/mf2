@@ -8,7 +8,8 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'game.html'), 
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
 const gameSrc = scripts.sort((a, b) => b.length - a.length)[0];
 const bridgeSrc = fs.readFileSync(path.join(__dirname, 'bridge.js'), 'utf8');
-const script = new vm.Script(gameSrc + '\n' + bridgeSrc, { filename: 'game-sim.js' });
+// Wrapped in a function so the game's variables are locals, not slow lookups on the sandbox's global object.
+const script = new vm.Script('(function(){\n' + gameSrc + '\n' + bridgeSrc + '\n})();', { filename: 'game-sim.js' });
 
 // A stand-in for every browser object: any property read, call or construction gives itself back.
 function makeStub() {
