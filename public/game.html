@@ -189,7 +189,7 @@ i.sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5p
 <div class="hud-bottom" id="hudBot">
 <div id="tut" class="tut" role="dialog" aria-live="polite" aria-label="Tutorial" hidden><div class="tut-top"><span id="tutStep"></span><button type="button" id="tutSkip">Skip tutorial</button></div><h3 id="tutTitle"></h3><p id="tutText"></p><div class="tut-bar"><i id="tutProg"></i></div><button type="button" id="tutNext" class="tut-next">Next</button></div>
 <div id="nmenu" class="nmenu" role="dialog" aria-label="Nation" hidden></div>
-<div class="hud-send" role="toolbar" aria-label="Commands"><section class="dk-sec dk-army"><div class="dk-head"><label for="pct">Send troops</label></div><div class="dk-read"><b id="pv">20%</b><em id="pn"></em></div><div class="dk-slider"><input id="pct" type="range" min="5" max="100" step="5" value="20" aria-label="Share of your army each click sends"></div><div class="dk-presets"><button type="button" data-p="10">10%</button><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="100">100%</button></div></section><section class="dk-sec dk-grp"><div class="dk-head"><span>Military</span></div><div class="dk-btns"><button type="button" class="cmd" data-mode="boat" data-grp="mil" title="Boat (B)"><kbd>B</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z" fill="currentColor"/><path d="M12 3v10M12 4l6 8h-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><span>Boat</span><small class=free>Send %</small></button><button type="button" class="cmd" data-mode="warship" data-grp="mil" title="Warship: captures enemy trade ships (W)"><kbd>W</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M2 15h20l-3 5H5z" fill="currentColor"/><path d="M7 15v-4h9v4M10 11V7h3v4M16 9h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><span>Warship</span><small></small></button><button type="button" class="cmd" data-mode="launcher" data-grp="mil" title="Launcher (L)"><kbd>L</kbd><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="15" width="18" height="6" rx="1.5" fill="currentColor"/><path d="M12 2l3 6v6H9V8z" fill="currentColor"/></svg></i><span>Launcher</span><small></small></button><button type="button" class="cmd" data-mode="missile" data-grp="mil" title="Missile (M)"><span class="rdy" id="rdy" aria-live="off"></span><kbd>M</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l5-5M14 4l6 6-8 8-4-4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/></svg></i><span>Missile</span><small></small></button><button type="button" class="cmd" data-mode="interceptor" data-grp="mil" title="Interceptor (I)"><kbd>I</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></i><span>Interceptor</span><small></small></button></div></section><section class="dk-sec dk-grp"><div class="dk-head"><span>Economy</span><button type="button" id="tradeBtn" class="dk-trade on" title="Let your ports trade with other nations">Trade on</button><span class="dk-gold" id="dkGold">0</span></div><div class="dk-btns"><button type="button" class="cmd" data-mode="town" data-grp="eco" title="Town: +12% troop cap, rail stop (T)"><kbd>T</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 21V11l5-4 5 4v10zM14 21V8h7v13z" fill="currentColor"/></svg></i><span>Town</span><small></small></button><button type="button" class="cmd" data-mode="factory" data-grp="eco" title="Factory: sends trains along your rail (F)"><kbd>F</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M2 21V11l6 3v-3l6 3V4h4v17z" fill="currentColor"/></svg></i><span>Factory</span><small></small></button><button type="button" class="cmd" data-mode="port" data-grp="eco" title="Port: sends trade ships (P)"><kbd>P</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v17M8 7h8M4 13c1 5 4 7 8 7s7-2 8-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span>Port</span><small></small></button><button type="button" class="cmd" data-mode="subbase" data-grp="eco" title="Sub base: builds submarines that hunt boats (U)"><kbd>U</kbd><i class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="10" ry="4" fill="currentColor"/><rect x="10" y="7" width="4" height="6" fill="currentColor"/></svg></i><span>Sub base</span><small></small></button></div></section></div>
+<div class="hud-send" role="toolbar" aria-label="Commands"><section class="dk-sec dk-army"><div class="dk-head"><label for="pct">Send troops</label></div><div class="dk-read"><b id="pv">20%</b><em id="pn"></em></div><div class="dk-slider"><input id="pct" type="range" min="5" max="100" step="5" value="20" aria-label="Share of your army each click sends"></div><div class="dk-presets"><button type="button" data-p="10">10%</button><button type="button" data-p="25">25%</button><button type="button" data-p="50">50%</button><button type="button" data-p="100">100%</button></div></section><section class="dk-sec dk-grp"><div class="dk-head"><span>Military</span></div><div class="dk-btns"><button type="button" class="cmd" data-mode="boat" data-grp="mil" title="Boat (B)"><kbd>B</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 15h18l-3 5H6z" fill="currentColor"/><path d="M12 3v10M12 4l6 8h-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><span>Boat</span><small class=free>Send %</small></button><button type="button" class="cmd" data-mode="warship" data-grp="mil" title="Warship: captures enemy trade ships (W)"><kbd>W</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M2 15h20l-3 5H5z" fill="currentColor"/><path d="M7 15v-4h9v4M10 11V7h3v4M16 9h5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></i><span>Warship</span><small></small></button><button type="button" class="cmd" data-mode="launcher" data-grp="mil" title="Launcher (L)"><kbd>L</kbd><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="15" width="18" height="6" rx="1.5" fill="currentColor"/><path d="M12 2l3 6v6H9V8z" fill="currentColor"/></svg></i><span>Launcher</span><small></small></button><button type="button" class="cmd" data-mode="missile" data-grp="mil" title="Missile (M)"><span class="rdy" id="rdy" aria-live="off"></span><kbd>M</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M4 20l5-5M14 4l6 6-8 8-4-4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><circle cx="15" cy="9" r="1.6" fill="currentColor"/></svg></i><span>Missile</span><small></small></button><button type="button" class="cmd" data-mode="mlrs" data-grp="mil" title="MLRS: 5-rocket salvo you can steer (K)"><kbd>K</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 16l4-11M10 16l4-11M15 16l4-11" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><span>MLRS</span><small></small></button><button type="button" class="cmd" data-mode="tank" data-grp="mil" title="Tank: drive it to capture land (A)"><kbd>A</kbd><i class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="12" width="18" height="7" rx="3" fill="currentColor"/><rect x="7" y="8" width="8" height="5" fill="currentColor"/><path d="M15 10h7" stroke="currentColor" stroke-width="2"/></svg></i><span>Tank</span><small></small></button><button type="button" class="cmd" data-mode="interceptor" data-grp="mil" title="Interceptor (I)"><kbd>I</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.9"/></svg></i><span>Interceptor</span><small></small></button></div></section><section class="dk-sec dk-grp"><div class="dk-head"><span>Economy</span><button type="button" id="tradeBtn" class="dk-trade on" title="Let your ports trade with other nations">Trade on</button><span class="dk-gold" id="dkGold">0</span></div><div class="dk-btns"><button type="button" class="cmd" data-mode="town" data-grp="eco" title="Town: +12% troop cap, rail stop (T)"><kbd>T</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M3 21V11l5-4 5 4v10zM14 21V8h7v13z" fill="currentColor"/></svg></i><span>Town</span><small></small></button><button type="button" class="cmd" data-mode="factory" data-grp="eco" title="Factory: sends trains along your rail (F)"><kbd>F</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M2 21V11l6 3v-3l6 3V4h4v17z" fill="currentColor"/></svg></i><span>Factory</span><small></small></button><button type="button" class="cmd" data-mode="port" data-grp="eco" title="Port: sends trade ships (P)"><kbd>P</kbd><i class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v17M8 7h8M4 13c1 5 4 7 8 7s7-2 8-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></i><span>Port</span><small></small></button><button type="button" class="cmd" data-mode="subbase" data-grp="eco" title="Sub base: builds submarines that hunt boats (U)"><kbd>U</kbd><i class="ic"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="15" rx="10" ry="4" fill="currentColor"/><rect x="10" y="7" width="4" height="6" fill="currentColor"/></svg></i><span>Sub base</span><small></small></button></div></section></div>
 <div class="hud-lb">
 <table><thead><tr><th>Nation</th><th>Land</th><th>Troops</th></tr></thead><tbody id="lb"></tbody></table>
 </div>
@@ -483,13 +483,39 @@ function think(p){
 
 // ---- Military: boats, launchers, interceptors, missiles ----
 // Gold prices. Structures double in price for each one of that type you already own; missiles are flat.
-const COST={warship:150000,launcher:200000,interceptor:150000,missile:100000,town:250000,factory:150000,port:100000,subbase:200000};
+const COST={mlrs:160000,tank:120000,warship:150000,launcher:200000,interceptor:150000,missile:100000,town:250000,factory:150000,port:100000,subbase:200000};
 const ESCALATE={warship:1,launcher:1,interceptor:1,town:1,factory:1,port:1,subbase:1};
 const COASTAL={port:1,subbase:1};
 function costOf(p,t){return COST[t]*(ESCALATE[t]?Math.pow(2,owned(p,t)):1)}
 const MISSILE_R=16,INTERCEPT_R=70,LAUNCH_CD=6000,INTERCEPT_CD=5000,STRUCT_GAP=12,BOAT_SPEED=30,BOAT_MAX=1400;
 // Guided missiles: the owner can drag the impact point while in flight, at a limited rate, up to a limited distance, and not in the final dive.
 const STEER_RATE=40,STEER_MAX=60,STEER_LOCK=.85;
+let MSL_G=0,tanks=[];const SALVO=5,SALVO_R=7,TANK_SPEED=5,TANK_LIFE=45000,TANK_MAX=3;
+// Tanks: carry your Send share of troops, drive where you point, capture a 3-tile swath as they go. Slower on snow and mountains.
+function deployTank(p,i){
+ if(owner[i]!==p.id)return 'Click your own land to deploy a tank.';
+ const c=costOf(p,'tank');if(p.gold<c)return 'Need '+fmt(c)+' gold.';
+ let n=0;for(const t of tanks)if(t.owner===p.id)n++;if(n>=TANK_MAX)return 'You can have '+TANK_MAX+' tanks at once.';
+ const hp=Math.floor(p.troops*SEND);if(hp<20)return 'Not enough troops.';
+ p.gold-=c;p.troops-=hp;tanks.push({owner:p.id,x:i%W,y:(i/W)|0,a:0,hp,life:TANK_LIFE});dirty=true;return '';
+}
+function stepTanks(ms){
+ for(let k=tanks.length-1;k>=0;k--){const t=tanks[k],p=P[t.owner];
+  t.life-=ms;
+  if(!p.alive||t.life<=0||t.hp<5){tanks.splice(k,1);if(t.hp<5)blasts.push({x:t.x,y:t.y,r:4,t:performance.now(),own:t.owner});else if(p.alive)p.troops+=t.hp;continue}
+  if(!t.aim)continue;const dx=t.aim[0]-t.x,dy=t.aim[1]-t.y,d=Math.hypot(dx,dy);if(d<.5)continue;
+  const cur=Math.round(t.y)*W+Math.round(t.x),s=Math.min(d,TANK_SPEED/T_TIME[terr[cur]||0]*ms/1000);
+  const nx=t.x+dx/d*s,ny=t.y+dy/d*s;if(nx<0||ny<0||nx>W-1||ny>H-1)continue;
+  const o=owner[Math.round(ny)*W+Math.round(nx)];
+  if(o===WATER||(o<WATER&&o!==t.owner&&(g.t<GRACE||p.allies.has(o))))continue;
+  t.a=Math.atan2(dy,dx);t.x=nx;t.y=ny;
+  const x0=Math.round(nx),y0=Math.round(ny);
+  for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){const x=x0+xx,y=y0+yy;if(x<0||y<0||x>=W||y>=H)continue;const j=y*W+x,q=owner[j];
+   if(q===t.owner||q===WATER||(q<WATER&&(g.t<GRACE||p.allies.has(q))))continue;
+   const cost=T_COST[terr[j]]*(q<WATER?3:1);if(t.hp<cost)continue;t.hp-=cost;setOwner(j,t.owner);
+   if(q<WATER){const v=P[q];v.troops=Math.max(0,v.troops-cost);if(v.tiles<=0&&v.alive)eliminate(v,p)}}
+ }
+}
 function steerMissile(m,ms){
  if(m.t/m.dur>STEER_LOCK)return;if(m.fx===undefined){m.fx=m.x1;m.fy=m.y1}
  const dx=m.aim[0]-m.fx,dy=m.aim[1]-m.fy,d=Math.hypot(dx,dy);if(d<.3)return;
@@ -516,29 +542,32 @@ function build(p,i,type){
 }
 function destroyUnit(u){units=units.filter(v=>v!==u);unitAt.delete(u.tile);railCheck=2000;dirty=true}
 // Missiles
-function fireMissile(p,i){
+function fireMissile(p,i,salvo){
  if(owner[i]===WATER)return 'Aim at land, not water.';
  if(owner[i]===p.id)return 'That is your own land.';
  if(owner[i]<WATER&&g.t<GRACE)return 'Peace for '+Math.ceil((GRACE-g.t)/1000)+'s more.';
  if(owner[i]<WATER&&p.allies.has(owner[i]))return P[owner[i]].name+' is your ally.';
  const mine=units.filter(u=>u.owner===p.id&&u.type==='launcher');
  if(!mine.length)return 'Build a launcher first.';
- if(p.gold<COST.missile)return 'Need '+fmt(COST.missile)+' gold.';
+ const MC=salvo?COST.mlrs:COST.missile;if(p.gold<MC)return 'Need '+fmt(MC)+' gold.';
  const tx=i%W,ty=(i/W)|0;let best=null,bd=1e18;
  for(const u of mine)if(u.cd<=0){const d=(u.x-tx)**2+(u.y-ty)**2;if(d<bd){bd=d;best=u}}
  if(!best){const s=Math.ceil(Math.min(...mine.map(u=>u.cd))/1000);return 'Launchers are reloading: next one ready in '+s+'s.'}
- p.gold-=COST.missile;best.cd=LAUNCH_CD;
+ p.gold-=MC;best.cd=LAUNCH_CD;
  const tgt=owner[i];let ic=null;
  if(tgt<WATER)for(const u of units)if(u.type==='interceptor'&&u.owner===tgt&&u.cd<=0&&(u.x-tx)**2+(u.y-ty)**2<=INTERCEPT_R*INTERCEPT_R){ic=u;break}
  if(ic)ic.cd=INTERCEPT_CD;
  if(g.stats)g.stats.missiles++;
- missiles.push({owner:p.id,x0:best.x,y0:best.y,x1:tx,y1:ty,ox1:tx,oy1:ty,t:0,dur:1400+Math.sqrt(bd)*10,cut:ic?.7:2,ix:ic?ic.x:0,iy:ic?ic.y:0});
+ const grp=++MSL_G,dur=1400+Math.sqrt(bd)*10;
+ // MLRS: a spread of small rockets; one SAM only stops the lead rocket
+ if(salvo){for(let k=0;k<SALVO;k++){const a=k/SALVO*6.283+Math.random(),rr=k?3+Math.random()*5:0,dx=Math.round(Math.cos(a)*rr),dy=Math.round(Math.sin(a)*rr),x=Math.max(0,Math.min(W-1,tx+dx)),y=Math.max(0,Math.min(H-1,ty+dy));missiles.push({owner:p.id,x0:best.x,y0:best.y,x1:x,y1:y,ox1:x,oy1:y,sp:[dx,dy],grp,r:SALVO_R,t:0,dur:dur+k*90,cut:ic&&!k?.7:2,ix:ic?ic.x:0,iy:ic?ic.y:0})}}
+ else missiles.push({owner:p.id,x0:best.x,y0:best.y,x1:tx,y1:ty,ox1:tx,oy1:ty,grp,t:0,dur,cut:ic?.7:2,ix:ic?ic.x:0,iy:ic?ic.y:0});
  if(tgt===0&&p.id!==0)alertMe('msl'+missiles.length+'_'+g.t,'missile','Incoming missile from '+p.name+(ic?'. Your interceptor will try to stop it':''),i,0);
  dirty=true;return '';
 }
 function impact(m){sfx('boom');
- const lost=new Map(),r2=MISSILE_R*MISSILE_R;
- for(let dy=-MISSILE_R;dy<=MISSILE_R;dy++)for(let dx=-MISSILE_R;dx<=MISSILE_R;dx++){
+ const MR=m.r||MISSILE_R,lost=new Map(),r2=MR*MR;
+ for(let dy=-MR;dy<=MR;dy++)for(let dx=-MR;dx<=MR;dx++){
   if(dx*dx+dy*dy>r2)continue;const x=m.x1+dx,y=m.y1+dy;if(x<0||y<0||x>=W||y>=H)continue;
   const i=y*W+x,o=owner[i];if(o>=WATER||o===m.owner)continue;
   lost.set(o,(lost.get(o)||0)+1);setOwner(i,NEUTRAL);
@@ -546,7 +575,7 @@ function impact(m){sfx('boom');
  let myLost=0;for(const u of [...units])if(u.owner!==m.owner&&(u.x-m.x1)**2+(u.y-m.y1)**2<=r2){if(u.owner===0)myLost++;destroyUnit(u)}
  if(lost.has(0)||myLost)alertMe('hit'+g.t,'hit','Missile from '+P[m.owner].name+' hit you: '+(lost.get(0)||0)+' tiles'+(myLost?' and '+myLost+' building'+(myLost>1?'s':''):'')+' lost',m.y1*W+m.x1,0);
  for(const [id,n] of lost){const v=P[id];v.troops=Math.max(0,v.troops-n*(v.troops/Math.max(1,v.tiles+n))*1.5);if(v.tiles<=0&&v.alive)eliminate(v,P[m.owner])}
- blasts.push({x:m.x1,y:m.y1,r:MISSILE_R,t:performance.now(),own:m.owner});
+ blasts.push({x:m.x1,y:m.y1,r:MR,t:performance.now(),own:m.owner});
 }
 // Boats
 function launchBoat(p,i){
@@ -608,7 +637,8 @@ function stepMilitary(dt){
   if(f>=m.cut){missiles.splice(k,1);sfx('intercept');if(g.stats)g.stats.intercepts++;const x=m.x0+(m.x1-m.x0)*f,y=m.y0+(m.y1-m.y0)*f;blasts.push({x,y,r:5,t:performance.now(),air:true,sf:Math.sin(Math.PI*f),dT:Math.hypot(m.x1-m.x0,m.y1-m.y0),ix:m.ix,iy:m.iy});continue}
   if(f>=1){missiles.splice(k,1);if(g.stats)g.stats.hits++;impact(m)}
  }
- if(boats.length||missiles.length)dirty=true;
+ stepTanks(ms);
+ if(boats.length||missiles.length||tanks.length)dirty=true;
 }
 // ---- Economy: towns, factories, ports, rail, trains, trade, submarines (human players only) ----
 const TRAIN_EVERY=4000,TRAIN_SPEED=14,STOP_GOLD=4000,TRADE_EVERY=9000,SHIP_BASE=8000,SHIP_PER_STEP=25,SHIP_SPEED=10,SUB_EVERY=20000,SUBS_PER_BASE=2,SUB_RANGE=60,SUB_SPEED=22,SUB_HUNT=38;
@@ -1192,7 +1222,7 @@ function init(){
  for(let k=0;k<GREYS;k++){const q=mkPlayer(BOTS+1+k,GREYN[k%GREYN.length]);q.grey=true;q.next=1500+k*120;P.push(q)}
  // map-maker pins name and place the AI nations when there are no bots
  if(!BOTS&&curMap.spawns)curMap.spawns.slice(0,GREYS).forEach((sp,k)=>{if(sp.name)P[1+k].name=sp.name.slice(0,18)});
- attacks=[];units=[];unitAt=new Map();boats=[];missiles=[];blasts=[];lines=[];lineAt=new Map();trains=[];ships=[];subs=[];floats=[];warships=[];railCheck=0;routeCache.clear();mode=null;changed=[];fading.clear();fullPaint=true;g={t:0,over:false,pick:true};closeMenu();document.querySelector('.hud-send').style.display='';cam.z=innerHeight>innerWidth*1.2&&innerWidth<700?Math.min(2.2,Math.max(1,(innerHeight/H)/(innerWidth/W)*.8)):1;cam.x=0;cam.y=0;{const tb=document.getElementById('tradeBtn');tb.classList.add('on');tb.textContent='Trade on'}toasts.length=0;paused=false;dirty=true;
+ attacks=[];units=[];unitAt=new Map();boats=[];missiles=[];blasts=[];lines=[];lineAt=new Map();trains=[];ships=[];subs=[];floats=[];warships=[];tanks=[];railCheck=0;routeCache.clear();mode=null;changed=[];fading.clear();fullPaint=true;g={t:0,over:false,pick:true};closeMenu();document.querySelector('.hud-send').style.display='';cam.z=innerHeight>innerWidth*1.2&&innerWidth<700?Math.min(2.2,Math.max(1,(innerHeight/H)/(innerWidth/W)*.8)):1;cam.x=0;cam.y=0;{const tb=document.getElementById('tradeBtn');tb.classList.add('on');tb.textContent='Trade on'}toasts.length=0;paused=false;dirty=true;
  $('#end').style.display='none';$('#pz').textContent='Pause';$('#mapName').textContent=curMap.name;
  $('#msg').textContent='Click anywhere on land to place your nation.';
  timer=setInterval(tick,TICK/SPD);ui();
@@ -1331,10 +1361,13 @@ function drawMilitary(now,sc,ox,oy){
   drawShip('boat',bx,by,a,(b.owner===0&&skinHull(SKIN.boat))||PAL[b.owner],now,sc,(b.land%7)/7);
   cx.font='700 12px DM Sans,system-ui,sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.75)';cx.fillStyle='#fff';cx.strokeText(fmt(b.troops),bx,by-17);cx.fillText(fmt(b.troops),bx,by-17);
  }
+ for(const t of tanks){const px=t._tv&&t._tv.x!==undefined?t._tv.x:t.x,py=t._tv&&t._tv.y!==undefined?t._tv.y:t.y,tx=X(px),ty=Y(py),z=Math.max(5,Math.min(12,sc*1.6));
+  cx.save();cx.translate(tx,ty);cx.rotate(t.a||0);cx.fillStyle=PAL[t.owner];cx.strokeStyle='rgba(0,0,0,.8)';cx.lineWidth=1.5;cx.fillRect(-z,-z*.65,z*2,z*1.3);cx.strokeRect(-z,-z*.65,z*2,z*1.3);cx.fillStyle='#1b1f1c';cx.fillRect(0,-z*.15,z*1.6,z*.3);cx.beginPath();cx.arc(0,0,z*.45,0,7);cx.fill();cx.restore();
+  cx.font='700 11px DM Sans,system-ui,sans-serif';cx.lineWidth=3;cx.strokeStyle='rgba(0,0,0,.75)';cx.fillStyle='#fff';cx.strokeText(fmt(t.hp),tx,ty-z-8);cx.fillText(fmt(t.hp),tx,ty-z-8)}
  for(const m of missiles){
   const f=Math.min(1,m.t/m.dur),dist=Math.hypot(m.x1-m.x0,m.y1-m.y0)*sc,arc=Math.min(170,dist*.38);
   const pos=t=>[X(m.x0+(m.x1-m.x0)*t),Y(m.y0+(m.y1-m.y0)*t)-Math.sin(Math.PI*t)*arc];
-  {const pul=.5+.5*Math.sin(now/160),R=MISSILE_R*sc;cx.strokeStyle='rgba(255,90,70,'+(.4+.4*pul)+')';cx.lineWidth=1.5+pul;cx.setLineDash([4,4]);cx.lineDashOffset=-now/40;cx.beginPath();cx.arc(X(m.x1),Y(m.y1),R,0,7);cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0;
+  {const pul=.5+.5*Math.sin(now/160),R=(m.r||MISSILE_R)*sc;cx.strokeStyle='rgba(255,90,70,'+(.4+.4*pul)+')';cx.lineWidth=1.5+pul;cx.setLineDash([4,4]);cx.lineDashOffset=-now/40;cx.beginPath();cx.arc(X(m.x1),Y(m.y1),R,0,7);cx.stroke();cx.setLineDash([]);cx.lineDashOffset=0;
    cx.fillStyle='rgba(255,90,70,'+(.06+.08*f)+')';cx.beginPath();cx.arc(X(m.x1),Y(m.y1),R*(1-.25*pul*f),0,7);cx.fill();
    const tx=X(m.x1),ty=Y(m.y1);cx.strokeStyle='rgba(255,120,100,.85)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(tx-6,ty);cx.lineTo(tx+6,ty);cx.moveTo(tx,ty-6);cx.lineTo(tx,ty+6);cx.stroke()}
   // shadow on the ground under the missile sells the height of the arc
@@ -1714,13 +1747,13 @@ function doClick(e){
  if(!mode&&e.button===0){for(const h of labelHits)if(h.id!==0&&(e.clientX-h.x)**2+(e.clientY-h.y)**2<=h.r*h.r){if(menuFor===h.id)closeMenu();else openMenu(h.id,e.clientX,e.clientY);return}}
  if(menuFor>=0){closeMenu()}
  if(mode){
-  const m=mode,res=m==='boat'?launchBoat(P[0],i):m==='missile'?fireMissile(P[0],i):m==='warship'?buildWarship(P[0],i):build(P[0],i,m);
+  const m=mode,res=m==='boat'?launchBoat(P[0],i):m==='missile'?fireMissile(P[0],i):m==='mlrs'?fireMissile(P[0],i,true):m==='tank'?deployTank(P[0],i):m==='warship'?buildWarship(P[0],i):build(P[0],i,m);
   if(res){sfx('error');if(/gold|first|Build a /.test(res)&&!/Too close/.test(res)){setMode(null);flash(res+' Back to sending troops.')}else flash(res+' Pick another spot, or press Esc.');return}
-  if(m!=='missile')setMode(null);
+  if(m!=='missile'&&m!=='mlrs')setMode(null);if(m==='tank')GV.drive=true;
   const NAMES={warship:'Warship',launcher:'Launcher',interceptor:'Interceptor',town:'Town',factory:'Factory',port:'Port',subbase:'Sub base'};
   if(m==='warship'){flash('Warship launched. It patrols there and captures other nations\u2019 trade ships.');ui();return}
-  sfx(m==='missile'?'launch':m==='boat'?'send':'build');
-  flash(m==='boat'?'Boat away: '+fmt(boats[boats.length-1].troops)+' troops':m==='missile'?'Missile launched. Click again to fire more, Esc to stop.':NAMES[m]+' built'+(m==='factory'?(lines.some(L=>L.owner===0&&L.f===units[units.length-1])?'. Rail laid to everything in its area.':'. Towns and ports inside its area will connect by rail.'):(m==='town'||m==='port')?(linked(units[units.length-1])?'. Connected by rail.':'. No factory in range yet, so no trains.'):''));
+  sfx(m==='missile'||m==='mlrs'?'launch':m==='boat'?'send':'build');
+  flash(m==='boat'?'Boat away: '+fmt(boats[boats.length-1].troops)+' troops':m==='missile'?'Missile launched. Click again to fire more, Esc to stop.':m==='mlrs'?'Salvo away. Point to steer the group, Esc to stop.':m==='tank'?'Tank deployed. Point where it should drive. Esc lets go.':NAMES[m]+' built'+(m==='factory'?(lines.some(L=>L.owner===0&&L.f===units[units.length-1])?'. Rail laid to everything in its area.':'. Towns and ports inside its area will connect by rail.'):(m==='town'||m==='port')?(linked(units[units.length-1])?'. Connected by rail.':'. No factory in range yet, so no trains.'):''));
   ui();return;
  }
  if(o===WATER){flash(voidT[i]?'That area is impassable.':'That is water. Use a Boat (B) to cross.');return}
@@ -1744,6 +1777,7 @@ cv.addEventListener('pointermove',e=>{
  const pp=ptrs.get(e.pointerId);if(pp){pp.x=e.clientX;pp.y=e.clientY}
  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch.d>0)zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d;return}
  if(!drag)return;
+ if(GV.on&&g&&!g.over&&gvMine()){drag.moved=true;drag.btn=-1;return}  // while following a missile or tank, dragging steers instead of panning (touch steering)
  if(!drag.moved&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>7)drag.moved=true;
  if(drag.moved){cam.x+=e.clientX-drag.x;cam.y+=e.clientY-drag.y;view();dirty=true;cv.style.cursor='grabbing'}
  drag.x=e.clientX;drag.y=e.clientY;
@@ -1762,12 +1796,12 @@ cv.addEventListener('dblclick',e=>e.preventDefault());
 $('#go').addEventListener('click',init);
 $('#watch').addEventListener('click',watchMatch);
 $('#tradeBtn').addEventListener('click',()=>{if(!g)return;const p=P[0];p.trade=!p.trade;$('#tradeBtn').classList.toggle('on',p.trade);$('#tradeBtn').textContent=p.trade?'Trade on':'Trade off';flash(p.trade?'Trade on: your ports trade with other nations.':'Trade off: your ships only sail between your own ports.')});
-const MODE_HINT={warship:'Click water near one of your ports. The warship patrols there and captures enemy trade ships.',boat:'Click land across the water. A boat carries your Send share of troops there.',launcher:'Click your land to build a launcher.',missile:'Click enemy land to fire. Esc to stop.',interceptor:'Click your land to build an interceptor. It shoots down missiles aimed inside its ring.',town:'Click your land. Towns near a factory get a rail line on their own.',factory:'Click your land. Towns and ports inside the ring connect to it by rail.',port:'Click your coast. Ports near a factory get a rail line on their own.',subbase:'Click your coast. Sub bases launch submarines that sink enemy boats.'};
+const MODE_HINT={mlrs:'Click enemy land to fire a 5-rocket salvo. Point to steer it in flight. Esc to stop.',tank:'Click your land to deploy a tank with your Send share of troops. Then point where it should drive.',warship:'Click water near one of your ports. The warship patrols there and captures enemy trade ships.',boat:'Click land across the water. A boat carries your Send share of troops there.',launcher:'Click your land to build a launcher.',missile:'Click enemy land to fire. Esc to stop.',interceptor:'Click your land to build an interceptor. It shoots down missiles aimed inside its ring.',town:'Click your land. Towns near a factory get a rail line on their own.',factory:'Click your land. Towns and ports inside the ring connect to it by rail.',port:'Click your coast. Ports near a factory get a rail line on their own.',subbase:'Click your coast. Sub bases launch submarines that sink enemy boats.'};
 function setMode(m){mode=(m&&mode!==m)?m:null;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));dirty=true;if(mode){$('#msg').textContent=MODE_HINT[mode]}else if(g&&!g.pick)$('#msg').textContent=''}
 document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>{if(!g||g.pick||g.over)return;const m=b.dataset.mode,c=COST[m]===undefined?undefined:costOf(P[0],m);if(m!==mode&&c!==undefined&&P[0].gold<c){flash('Need '+fmt(c)+' gold (you have '+fmt(P[0].gold)+').');return}setMode(m)}));
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(suppressMenu){suppressMenu=false;return}if(mode){setMode(null);return}if(!g||g.pick||g.over)return;const i=tileAt(e);if(i>=0&&owner[i]<WATER&&owner[i]!==0)openMenu(owner[i],e.clientX,e.clientY);else closeMenu()});
 cv.addEventListener('pointermove',e=>{const i=tileAt(e);if(i!==hoverTile){hoverTile=i;if(mode||units.length)dirty=true}});
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!g||g.pick||g.over)return;const k={b:'boat',l:'launcher',m:'missile',i:'interceptor',t:'town',f:'factory',p:'port',u:'subbase',w:'warship'}[e.key.toLowerCase()];if(k){const btn=document.querySelector('[data-mode='+k+']');if(btn)btn.click()}else if(e.key==='Escape')setMode(null)});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||!g||g.pick||g.over)return;const k={b:'boat',l:'launcher',m:'missile',i:'interceptor',t:'town',f:'factory',p:'port',u:'subbase',w:'warship',k:'mlrs',a:'tank'}[e.key.toLowerCase()];if(k){const btn=document.querySelector('[data-mode='+k+']');if(btn)btn.click()}else if(e.key==='Escape')setMode(null)});
 $('#pz').addEventListener('click',()=>{if(!g||g.over)return;paused=!paused;$('#pz').textContent=paused?'Resume':'Pause'});
 $('#sp').addEventListener('click',()=>{SPD=SPD===1?2:SPD===2?4:1;$('#sp').textContent=SPD+'×';clearInterval(timer);timer=setInterval(tick,TICK/SPD)});
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();$('#pz').click()}else if(e.key==='r'&&!MP)init()});
@@ -1779,18 +1813,23 @@ document.querySelectorAll('.cmd[data-mode]').forEach(b=>{const m=b.dataset.mode;
 {let v=20;try{v=+localStorage.getItem('mf_send')||20}catch(e){}setSend(v)}
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='['||e.key===']')setSend(SEND*100+(e.key===']'?5:-5))});
 // Missile cam: the camera rides your newest missile; point at where you want it to land. V toggles it.
-const GV={on:true,ptr:null,sent:0};
+const GV={on:true,ptr:null,sent:0,drive:false};
 addEventListener('pointermove',e=>{GV.ptr=[e.clientX,e.clientY]});
-addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='v'||e.key==='V')GV.on=!GV.on});
-function gvMine(){const id=MP_ON&&typeof MP!=='undefined'&&MP&&MP.me!=null?MP.me:0;let b=null;for(const m of missiles)if(m.owner===id&&m.t<m.dur)b=m;return b}
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='v'||e.key==='V')GV.on=!GV.on;if(e.key==='Escape')GV.drive=false});
+// The client always numbers you as player 0 (multiplayer swaps ids on arrival).
+function gvMine(){let b=null;for(const m of missiles)if(m.owner===0&&m.t<m.dur)b=m;if(b)return b;if(GV.drive){for(const t of tanks)if(t.owner===0)b=t;if(!b)GV.drive=false}return b}
 function gvTick(now){
  requestAnimationFrame(gvTick);if(!GV.on||!g||g.over)return;const m=gvMine();if(!m)return;
- const f=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*f,y=m.y0+(m.y1-m.y0)*f;
+ const tank=m.hp!==undefined;let x,y;
+ if(tank){x=m._tv&&m._tv.x!==undefined?m._tv.x:m.x;y=m._tv&&m._tv.y!==undefined?m._tv.y:m.y}
+ else{const f=Math.min(1,m.t/m.dur);x=m.x0+(m.x1-m.x0)*f;y=m.y0+(m.y1-m.y0)*f}
  if(cam.z<4)zoomAt(4/cam.z,innerWidth/2,innerHeight/2);
  let v=view();cam.x+=innerWidth/2-((x+.5)*v.sc+v.ox);cam.y+=innerHeight/2-((y+.5)*v.sc+v.oy);v=view();dirty=true;
- if(!GV.ptr||f>=STEER_LOCK)return;
+ if(!GV.ptr||(!tank&&m.t/m.dur>=STEER_LOCK))return;
  const ax=(GV.ptr[0]-v.ox)/v.sc,ay=(GV.ptr[1]-v.oy)/v.sc;
- if(MP_ON){if(now-GV.sent>200&&MP.sock){GV.sent=now;MP.sock.emit('c',{t:'steer',x:ax,y:ay},()=>{})}}else m.aim=[ax,ay];
+ if(MP_ON){if(now-GV.sent>200&&MP.sock){GV.sent=now;MP.sock.emit('c',{t:'steer',x:ax,y:ay},()=>{})}return}
+ if(tank){m.aim=[ax,ay];return}
+ for(const q of missiles)if(q.owner===0&&q.grp===m.grp&&q.t/q.dur<STEER_LOCK)q.aim=[ax+(q.sp?q.sp[0]:0),ay+(q.sp?q.sp[1]:0)];
 }
 if(typeof MF_HEADLESS==='undefined')requestAnimationFrame(gvTick);
 // ===== Multiplayer client =====
@@ -1894,7 +1933,7 @@ function mpSnap(S){
  const ids0=units.map(u=>u._u).join();
  units=mpList('units',S.L.units,now);
  if(units.map(u=>u._u).join()!==ids0||S.o.length){unitAt=new Map(units.map(u=>[u.tile,u]));relink()}
- boats=mpList('boats',S.L.boats,now);missiles=mpList('missiles',S.L.missiles,now);ships=mpList('ships',S.L.ships,now);subs=mpList('subs',S.L.subs,now);warships=mpList('warships',S.L.warships,now);
+ boats=mpList('boats',S.L.boats,now);missiles=mpList('missiles',S.L.missiles,now);ships=mpList('ships',S.L.ships,now);subs=mpList('subs',S.L.subs,now);warships=mpList('warships',S.L.warships,now);tanks=mpList('tanks',S.L.tanks||{ids:[],d:{}},now);
  const tr=new Map();trains=[];
  for(const[id,f,s,pos]of S.T){const fu=MP.reg.get(f),su=MP.reg.get(s),L=lines.find(L=>L.f===fu&&L.s===su);if(!L)continue;let t=MP.tr.get(id);
   if(!t)t={owner:L.owner,L,stops:[],si:0,pos};else t.L=L;t._tv={pos};mpSample(t,S.t);tr.set(id,t);trains.push(t)}
@@ -1906,7 +1945,7 @@ function mpSnap(S){
  const atk=new Set();for(const[a,t,n]of S.A){if(t!==MP.me)continue;atk.add(a);if(!MP.atk.has(a)){const c=mpSw(a);alertMe('atk'+c,'attack',P[c].name+' is attacking you with '+fmt(n)+' troops',()=>frontTile(c))}}MP.atk=atk;
  if(g.pick){const left=Math.max(0,Math.ceil((S.pickLeft||0)/1000));$('#msg').textContent=P[0].placed?'Start placed. The match begins in '+left+'s.':'Click open land to pick your start: '+left+'s'}
  else if(wasPick){$('#msg').textContent='The match has started. Click land next to yours to expand.';setTimeout(()=>{if(g&&!g.over&&!mode)$('#msg').textContent=''},4000)}
- if(MP.snaps%50===0){const live=new Set();for(const a of[units,boats,missiles,ships,subs,warships])for(const o of a)live.add(o._u);for(const k of MP.reg.keys())if(!live.has(k))MP.reg.delete(k)}
+ if(MP.snaps%50===0){const live=new Set();for(const a of[units,boats,missiles,ships,subs,warships,tanks])for(const o of a)live.add(o._u);for(const k of MP.reg.keys())if(!live.has(k))MP.reg.delete(k)}
  ui();dirty=true;
 }
 function mpSample(o,T){const q=o._s||(o._s=[]);if(q.length&&q[q.length-1][0]>=T)return;q.push([T,Object.assign({},o._tv)]);if(q.length>6)q.shift()}
@@ -1939,10 +1978,10 @@ function mpClick(e,i,o){
  if(mode){const m=mode;
   sock.emit('c',{t:m,i,f:SEND},R=>{const res=R&&R.r;
    if(res){sfx('error');if(/gold|first|Build a /.test(res)&&!/Too close/.test(res)){setMode(null);flash(res+' Back to sending troops.')}else flash(res+' Pick another spot, or press Esc.');return}
-   if(m!=='missile'&&mode===m)setMode(null);
+   if(m!=='missile'&&m!=='mlrs'&&mode===m)setMode(null);if(m==='tank')GV.drive=true;
    const NAMES={warship:'Warship',launcher:'Launcher',interceptor:'Interceptor',town:'Town',factory:'Factory',port:'Port',subbase:'Sub base'};
-   sfx(m==='missile'?'launch':m==='boat'?'send':'build');
-   flash(m==='boat'?'Boat away: '+fmt(R.x||0)+' troops':m==='missile'?'Missile launched. Click again to fire more, Esc to stop.':m==='warship'?'Warship launched. It patrols there and captures other nations’ trade ships.':NAMES[m]+' built');});
+   sfx(m==='missile'||m==='mlrs'?'launch':m==='boat'?'send':'build');
+   flash(m==='boat'?'Boat away: '+fmt(R.x||0)+' troops':m==='missile'?'Missile launched. Click again to fire more, Esc to stop.':m==='mlrs'?'Salvo away. Point to steer the group, Esc to stop.':m==='tank'?'Tank deployed. Point where it should drive. Esc lets go.':m==='warship'?'Warship launched. It patrols there and captures other nations’ trade ships.':NAMES[m]+' built');});
   return}
  if(o===WATER){flash(voidT[i]?'That area is impassable.':'That is water. Use a Boat (B) to cross.');return}
  const tgt=o===0?NEUTRAL:o,send=me.troops*SEND;

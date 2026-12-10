@@ -17,7 +17,7 @@ function MPX_enc(v){
  if(v._u&&v.tile!==undefined&&v.type)return{$r:v._u};
  const o={};for(const k in v){const x=v[k];if(x===null||typeof x!=='object')o[k]=x}return o;
 }
-const MPX_SKIP={pulse:1,L:1,stops:1,eco:1,rr:1,si:1,aim:1,fx:1,fy:1,ox1:1,oy1:1};
+const MPX_SKIP={pulse:1,L:1,stops:1,eco:1,rr:1,si:1,aim:1,fx:1,fy:1,ox1:1,oy1:1,sp:1,grp:1,life:1};
 function MPX_list(name,arr,full){
  const ids=[],d={},seen=new Set();
  for(const o of arr){
@@ -40,7 +40,7 @@ function MPX_snap(full){
  if(!full){const s=new Set(changed);changed=[];for(const i of s)o.push(i,owner[i])}
  const Pd={};
  P.forEach((p,k)=>{const v=[Math.round(p.troops),Math.round(p.gold),p.alive?1:0,p.placed?1:0],key=v.join();if(full||MPX_lastP[k]!==key){if(!full)MPX_lastP[k]=key;Pd[k]=v}});
- const L={};for(const[n,a]of[['units',units],['boats',boats],['missiles',missiles],['ships',ships],['subs',subs],['warships',warships]])L[n]=MPX_list(n,a,full);
+ const L={};for(const[n,a]of[['units',units],['boats',boats],['missiles',missiles],['ships',ships],['subs',subs],['warships',warships],['tanks',tanks]])L[n]=MPX_list(n,a,full);
  const T=[];for(const t of trains){if(!t._u)t._u=MPX_uid++;if(t.L&&t.L.f&&t.L.s&&t.L.f._u&&t.L.s._u)T.push([t._u,t.L.f._u,t.L.s._u,Math.round(t.pos*100)/100])}
  let ev=[];
  if(!full){for(const b of blasts)MPX_ev.push(['b',Math.round(b.x*10)/10,Math.round(b.y*10)/10,b.r,b.air?1:0,b.own===undefined?-1:b.own,b.sf||0,Math.round(b.dT||0),b.ix||0,b.iy||0]);blasts=[];ev=MPX_ev;MPX_ev=[]}
@@ -86,11 +86,15 @@ globalThis.MPX={
   const p=P[pid];if(!p||pid>=MPX_n||!c||typeof c!=='object')return{r:'x'};
   if(g.pick||g.over)return{r:'The match is not running.'};if(!p.alive)return{r:'You are out of this match.'};
   const f=Math.max(.05,Math.min(1,+c.f||.2)),i=c.i;
-  if(c.t==='steer'){const x=+c.x,y=+c.y;if(!isFinite(x)||!isFinite(y))return{r:'x'};let m=null;for(const q of missiles)if(q.owner===pid&&q.t/q.dur<STEER_LOCK)m=q;if(!m)return{r:'No missile to steer.'};m.aim=[Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,y))];return{r:''}}
+  if(c.t==='steer'){const x=+c.x,y=+c.y;if(!isFinite(x)||!isFinite(y))return{r:'x'};const cl=(v,n)=>Math.max(0,Math.min(n-1,v));let m=null;for(const q of missiles)if(q.owner===pid&&q.t/q.dur<STEER_LOCK)m=q;
+   if(m){for(const q of missiles)if(q.owner===pid&&q.grp===m.grp&&q.t/q.dur<STEER_LOCK)q.aim=[cl(x+(q.sp?q.sp[0]:0),W),cl(y+(q.sp?q.sp[1]:0),H)];return{r:''}}
+   let t=null;for(const q of tanks)if(q.owner===pid)t=q;if(!t)return{r:'Nothing to steer.'};t.aim=[cl(x,W),cl(y,H)];return{r:''}}
   if(c.t==='atk'){const o=c.o;if(o!==NEUTRAL&&(!Number.isInteger(o)||o<0||o>=P.length||o===pid||!P[o].alive))return{r:'far'};return{r:startAttack(p,o,p.troops*f)}}
   if(!Number.isInteger(i)||i<0||i>=W*H)return{r:'x'};
   if(c.t==='boat'){SEND=f;const n=boats.length,r=launchBoat(p,i);return{r,x:!r&&boats.length>n?boats[boats.length-1].troops:0}}
   if(c.t==='missile')return{r:fireMissile(p,i)};
+  if(c.t==='mlrs')return{r:fireMissile(p,i,true)};
+  if(c.t==='tank'){SEND=f;return{r:deployTank(p,i)}}
   if(c.t==='warship')return{r:buildWarship(p,i)};
   if(c.t==='launcher'||c.t==='interceptor'||c.t==='town'||c.t==='factory'||c.t==='port'||c.t==='subbase')return{r:build(p,i,c.t)};
   return{r:'x'};
