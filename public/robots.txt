@@ -1,12 +1,20 @@
 User-agent: *
 Allow: /
 Disallow: /game
+Disallow: /marketing
 Disallow: /profile
+Disallow: /marketing
 Disallow: /settings
+Disallow: /marketing
 Disallow: /results
+Disallow: /marketing
 Disallow: /hideout
+Disallow: /marketing
 Disallow: /creator
+Disallow: /marketing
 Disallow: /signin
+Disallow: /marketing
 Disallow: /api/
+Disallow: /marketing
 
 Sitemap: https://tilewars.xyz/sitemap.xml

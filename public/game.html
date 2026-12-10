@@ -1996,5 +1996,6 @@ function mpClick(e,i,o){
 
 if(MP_ON)mpBoot();else if(/[?&]battle/.test(location.search))battleMatch(30);else if(/[?&]watch/.test(location.search))watchMatch();else if(typeof MF_HEADLESS==='undefined'){init();if(QUICK)quickStart();let seen=false;try{seen=localStorage.getItem('mf_tut_done')==='1'}catch(_){}if(!seen)tutShow(QUICK?1:0)}loop();
 </script>
+<script src="/track.js" defer></script>
 </body>
 </html>

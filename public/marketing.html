@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Tilewars · Marketing</title>
+<style>
+body{margin:0;background:#0b0e18;color:#e8ecf5;font-family:system-ui,sans-serif}main{max-width:1100px;margin:0 auto;padding:24px}h1{margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px;color:#b8c0d8}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0}input,select,button{background:#151a2b;color:#e8ecf5;border:1px solid #2c3554;border-radius:8px;padding:8px 10px;font-size:14px}button{background:#4f7cff;border:0;cursor:pointer;font-weight:600}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.card{background:#151a2b;border:1px solid #2c3554;border-radius:12px;padding:14px}.card b{display:block;font-size:26px}.card span{color:#8a93b0;font-size:13px}
+table{width:100%;border-collapse:collapse;background:#151a2b;border-radius:12px;overflow:hidden}th,td{padding:8px 12px;text-align:left;border-bottom:1px solid #222a44;font-size:14px}th{color:#8a93b0;font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}.pct{color:#8a93b0}
+.barc{height:8px;background:#4f7cff;border-radius:4px}#chart{display:flex;align-items:flex-end;gap:3px;height:160px;background:#151a2b;border-radius:12px;padding:12px;overflow-x:auto}#chart div.col{flex:1;min-width:10px;display:flex;flex-direction:column-reverse}#chart div.seg{width:100%}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}#err{color:#ff7a7a}code{background:#151a2b;padding:2px 6px;border-radius:4px}
+</style></head><body><main>
+<h1>Marketing</h1><div style="color:#8a93b0">Where players come from (first visit per browser).</div>
+<div class="bar"><input id="key" type="password" placeholder="Marketing key"><select id="days"><option value="1">Today</option><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option></select><button id="go">Load</button><span id="err"></span></div>
+<div class="cards" id="cards"></div>
+<h2>Visitors per day by source</h2><div id="chart"></div><div class="legend" id="legend"></div>
+<h2>Sources</h2><div id="src"></div>
+<h2>Campaigns (utm_campaign)</h2><div id="camp"></div>
+<h2>Landing pages</h2><div id="land"></div>
+<h2>Referring sites</h2><div id="ref"></div>
+<h2>Link builder</h2><div class="bar"><select id="lbS"><option>tiktok</option><option>instagram</option><option>facebook</option><option>youtube</option><option>reddit</option><option>discord</option><option>x</option></select><select id="lbM"><option>organic</option><option>paid</option><option>bio</option></select><input id="lbC" placeholder="campaign e.g. mlrs-clip-1"><button id="lbGo">Make link</button></div><div><code id="lbOut"></code></div>
+</main><script>
+var $=function(i){return document.getElementById(i)},COL=['#4f7cff','#ff5c8a','#33d69f','#ffb347','#b07cff','#3fc5ff','#ff7a45','#c4d255','#8a93b0'];
+$('key').value=localStorage.getItem('mkKey')||'';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function table(o){var r=Object.entries(o).sort(function(a,b){return b[1].visitors-a[1].visitors});if(!r.length)return'<div style="color:#8a93b0">No data yet.</div>';var m=r[0][1].visitors,h='<table><tr><th>Name</th><th></th><th class=n>Visitors</th><th class=n>Played</th><th class=n>Finished a match</th></tr>';r.forEach(function(e){var v=e[1],p=function(x){return x+' <span class=pct>('+Math.round(100*x/v.visitors)+'%)</span>'};h+='<tr><td>'+esc(e[0])+'</td><td style="width:25%"><div class=barc style="width:'+(100*v.visitors/m)+'%"></div></td><td class=n>'+v.visitors+'</td><td class=n>'+p(v.played)+'</td><td class=n>'+p(v.finished)+'</td></tr>'});return h+'</table>'}
+function load(){var k=$('key').value.trim();localStorage.setItem('mkKey',k);$('err').textContent='';fetch('/api/marketing/stats?days='+$('days').value,{headers:{'x-key':k}}).then(function(r){if(r.status===401)throw'Wrong key';return r.json()}).then(function(d){var t=d.totals;$('cards').innerHTML=[['Visitors',t.visitors],['Page views',t.views],['Played',t.played],['Finished a match',t.finished],['On mobile',t.mobile]].map(function(c){return'<div class=card><b>'+c[1]+'</b><span>'+c[0]+'</span></div>'}).join('');
+var srcs=Object.entries(d.bySrc).sort(function(a,b){return b[1].visitors-a[1].visitors}).map(function(e){return e[0]}),top=srcs.slice(0,8),days=Object.keys(d.byDay).sort(),mx=1;days.forEach(function(x){var s=0;for(var k in d.byDay[x])s+=d.byDay[x][k];mx=Math.max(mx,s)});
+$('chart').innerHTML=days.map(function(x){var h='';var o=d.byDay[x],other=0;for(var k in o){var i=top.indexOf(k);if(i<0){other+=o[k];continue}h+='<div class=seg title="'+x+' '+esc(k)+': '+o[k]+'" style="height:'+(136*o[k]/mx)+'px;background:'+COL[i]+'"></div>'}if(other)h+='<div class=seg title="'+x+' other: '+other+'" style="height:'+(136*other/mx)+'px;background:'+COL[8]+'"></div>';return'<div class=col title="'+x+'">'+h+'</div>'}).join('')||'<div style="color:#8a93b0">No data yet.</div>';
+$('legend').innerHTML=top.map(function(s,i){return'<span><i style="background:'+COL[i]+'"></i>'+esc(s)+'</span>'}).join('')+(srcs.length>8?'<span><i style="background:'+COL[8]+'"></i>other</span>':'');
+$('src').innerHTML=table(d.bySrc);$('camp').innerHTML=table(d.byCamp);$('land').innerHTML=table(d.byLand);$('ref').innerHTML=table(d.byRef)}).catch(function(e){$('err').textContent=String(e)})}
+$('go').onclick=load;$('days').onchange=load;if($('key').value)load();
+$('lbGo').onclick=function(){var c=$('lbC').value.trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-');$('lbOut').textContent='https://tilewars.xyz/?utm_source='+$('lbS').value+'&utm_medium='+$('lbM').value+(c?'&utm_campaign='+c:'')};
+</script></body></html>

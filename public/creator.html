@@ -15,4 +15,5 @@ const tb=document.getElementById('rows');
 if(!d)tb.innerHTML='<tr><td colspan="5" class="empty">No maps yet. <a href="/create">Build your first one</a>.</td></tr>';
 else{const tr=document.createElement('tr');tr.innerHTML='<td><b></b></td><td class="mono">'+(+d.w||0)+' × '+(+d.h||0)+'</td><td class="mono">'+((d.nations||[]).length)+'</td><td><span class="pill info">Draft</span></td><td class="r"><a class="btn" href="/create">Edit</a> <a class="btn pri" href="/game?map=custom">Play it</a></td>';tr.querySelector('b').textContent=d.name||'Custom map';tb.append(tr)}
 </script>
+<script src="/track.js" defer></script>
 </body></html>

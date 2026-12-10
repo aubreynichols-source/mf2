@@ -30,4 +30,5 @@ const vv=lsGet('mf_vol','70');$('vol').value=vv;$('volv').textContent=vv;$('vol'
 $('sfx').checked=lsGet('mf_sfx','1')!=='0';$('sfx').onchange=()=>{lsSet('mf_sfx',$('sfx').checked?'1':'0');saved()};
 $('tut').onclick=()=>{try{localStorage.removeItem('mf_tut_done')}catch(_){}TW.toast('Tutorial will show next match')};
 </script>
+<script src="/track.js" defer></script>
 </body></html>
