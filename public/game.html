@@ -245,6 +245,9 @@ const T_COST=[1,2,3],T_TIME=[1,1.5,2.1],T_GROW=[1,.6,.35],T_NAME=['Grassland','S
 const DIFF={easy:{cap:.75,grow:.85,think:1.4},medium:{cap:1,grow:1,think:1},hard:{cap:1.2,grow:1.1,think:.7}};
 const diffKey=(new URLSearchParams(location.search).get('d')||'medium').toLowerCase();
 const D=DIFF[diffKey]||DIFF.medium;
+// Game modes (single-player URL flags): ?quick instant start, ?blitz 5-minute small map, ?zombie outbreaks
+const QUICK=/[?&]quick\b/.test(location.search),BLITZ=/[?&]blitz\b/.test(location.search),ZOMBIE=/[?&]zombie\b/.test(location.search);
+const BLITZ_MS=300000,ZOMBIE_FIRST=90000,ZOMBIE_EVERY=150000;
 // Grey nations: passive, never attack, bank gold in proportion to their land. Conquer them to take it.
 const GREYN=['Ashvale','Dunmoor','Greyhold','Stonemere','Fallow','Mirefen','Cragmoor','Tinmarsh','Oldwick','Saltmere','Brackwater','Hollin','Cinderfell','Grimsby','Ludlow','Rookmere','Thornby','Wexley','Barrow','Kestholm','Moorgate','Ashby','Cobble','Dimmock','Ferrow','Gloam','Harrow','Ivel','Jarrow','Kirkby','Lorne','Merrow','Norham','Oxley','Pellow','Quarry','Rydal','Selby','Tolland','Umber','Vantor','Whitby','Yarrow','Zennor','Alder','Bramble','Corbel','Duskmere','Elmstead','Fenwick','Glenholt','Hythe','Inchmore','Kelso','Lindale','Marrow','Netherby','Ormond','Penrith','Quayle','Redmire','Stroud','Thistle','Upton'];
 const GREY_COLS=['#8c918b','#9c9a90','#7f8890','#a39d95','#868a80','#959ca0'];
@@ -436,7 +439,35 @@ function neighbours(p){
  for(const i of p.set){const n=nbrs(i,NB);for(let j=0;j<n;j++){const o=owner[NB[j]];if(o===NEUTRAL)neutral++;else if(o<WATER&&o!==p.id)seen.set(o,(seen.get(o)||0)+1)}}
  return{neutral,nations:seen};
 }
+// Zombie horde: a turned AI nation that never rests and attacks everyone, players included.
+function zombieThink(p){
+ p.next=g.t+1600;
+ if(attacks.filter(A=>A.a===p.id).length>=2)return;
+ const cap=capOf(p);p.troops=Math.min(cap*.7,p.troops+cap*.008);
+ const {neutral,nations}=neighbours(p);
+ if(neutral&&p.troops>cap*.15){startAttack(p,NEUTRAL,p.troops*.3);return}
+ let best=null,bs=-1;
+ for(const [id,contact] of nations){const d=P[id];if(!d||!d.alive)continue;const sc=(id===0?2:1)*(1+Math.min(contact,40)/40)/Math.max(1,d.troops);if(sc>bs){bs=sc;best=d}}
+ if(best&&p.troops>cap*.25)startAttack(p,best.id,p.troops*.35);
+}
+function zombieTick(){
+ if(!ZOMBIE||!g||g.watch)return;
+ if(!g.zNext)g.zNext=ZOMBIE_FIRST;
+ if(g.t>=g.zNext-10000&&!g.zWarned){g.zWarned=true;flash('Outbreak in 10 seconds...');toast('OUTBREAK INCOMING','#7cff3c');sfx('alert')}
+ if(g.t<g.zNext)return;
+ g.zWarned=false;g.zNext=g.t+ZOMBIE_EVERY;
+ const c=P.filter(p=>p.alive&&p.npc&&!p.zombie&&p.tiles>15);
+ if(!c.length)return;
+ const z=c[Math.floor(Math.random()*c.length)];
+ z.zombie=true;z.name=('Zombies '+z.name).slice(0,18);z.troops=Math.max(z.troops,capOf(z)*.5);
+ PAL[z.id]='#7cff3c';PALRGB[z.id]=rgbOf('#7cff3c');fullPaint=true;dirty=true;
+ toast('OUTBREAK: '+z.name+' has turned!','#7cff3c');sfx('alert');
+}
+function quickStart(){
+ for(let t=0;t<8000;t++){const j=Math.floor(Math.random()*W*H);if(owner[j]!==NEUTRAL||terr[j]!==0)continue;const x=j%W,y=(j/W)|0;if(x<20||y<20||x>W-20||y>H-20)continue;placeStart(j);return}
+}
 function think(p){
+ if(p.zombie){zombieThink(p);return}
  if(p.grey){if(p.tiles<landTotal*GREY_SHARE&&!attacks.some(A=>A.a===p.id)){const {neutral}=neighbours(p);if(neutral&&p.troops>capOf(p)*.2)startAttack(p,NEUTRAL,p.troops*.4)}return}
  if(attacks.filter(A=>A.a===p.id).length>=2)return;
  const cap=capOf(p),{neutral,nations}=neighbours(p);
@@ -1048,9 +1079,11 @@ function tick(){
  if(g.t%1000<TICK)annexCheck();
  ecoTick();
  if(testGold&&P[0])P[0].gold=Math.max(P[0].gold,1e9);
+ zombieTick();
  const bar=winBar(),alive=P.filter(p=>p.alive&&!p.grey);
  const leader=alive.reduce((a,b)=>b.tiles>a.tiles?b:a,alive[0]);
  if(g.watch&&g.t>=(g.limit||(g.battle?BATTLE_MS:WATCH_MS))){end(leader);return}
+ if(BLITZ&&!g.watch&&g.t>=BLITZ_MS){end(leader);return}
  const field=P.filter(p=>p&&!p.grey&&p.placed).length;
  if((field>1&&alive.length<=1)||(!g.watch&&!P[0].alive)||(leader&&leader.tiles/landTotal*100>=bar))end(leader);
  ui();
@@ -1141,7 +1174,7 @@ function loadCustom(){
 }
 function init(){
  clearInterval(timer);
- curMap=(!init.used&&loadCustom())||MAPS[Math.floor(Math.random()*MAPS.length)];init.used=true;
+ curMap=(!init.used&&loadCustom())||(BLITZ?MAPS.filter(m=>m.size==='small'):MAPS)[Math.floor(Math.random()*(BLITZ?MAPS.filter(m=>m.size==='small').length:MAPS.length))];init.used=true;
  buildWorld(curMap);GREYS=Math.min(60,Math.round((curMap.npcs||16)*(battleN?1.6:2.6)*Math.min(1,landTotal/(W*H*.45))));rebuildPal();
  off.width=W;off.height=H;octx=off.getContext('2d');img=octx.createImageData(W,H);
  terrKey='';buildTerrainHi();seaId=null;seaCoast=null;
@@ -1897,7 +1930,7 @@ function mpClick(e,i,o){
   else{sfx('send');flash('Sending '+fmt(send)+' troops'+(tgt===NEUTRAL?' into open land':' against '+P[o].name))}});
 }
 
-if(MP_ON)mpBoot();else if(/[?&]battle/.test(location.search))battleMatch(30);else if(/[?&]watch/.test(location.search))watchMatch();else if(typeof MF_HEADLESS==='undefined'){init();let seen=false;try{seen=localStorage.getItem('mf_tut_done')==='1'}catch(_){}if(!seen)tutShow(0)}loop();
+if(MP_ON)mpBoot();else if(/[?&]battle/.test(location.search))battleMatch(30);else if(/[?&]watch/.test(location.search))watchMatch();else if(typeof MF_HEADLESS==='undefined'){init();if(QUICK)quickStart();let seen=false;try{seen=localStorage.getItem('mf_tut_done')==='1'}catch(_){}if(!seen)tutShow(QUICK?1:0)}loop();
 </script>
 </body>
 </html>
