@@ -5,10 +5,12 @@
 <meta name='viewport' content='width=device-width, initial-scale=1'>
 <title>Tilewars | Sign in</title>
 <link rel='stylesheet' href='https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap'>
+<link rel='stylesheet' href='/site.css'>
 <style>
 :root{--bg:#0a0f0c;--fg:#edf1e6;--mut:#7a8d82;--card:#111a15;--bd:#1e2e26;--gold:#b9f55c;--ink:#07110d}
 *{box-sizing:border-box;margin:0}
-body{background:radial-gradient(ellipse at 50% 0,#16301f,#060d0a 70%) fixed;color:var(--fg);font:16px/1.6 'DM Sans',system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+body{background:radial-gradient(ellipse at 50% 0,#16301f,#060d0a 70%) fixed;color:var(--fg);font:16px/1.6 'DM Sans',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+.wrap{margin:auto;padding:32px 24px}
 .wrap{width:min(440px,100%);text-align:center}
 .mk{width:52px;height:52px;background:var(--gold);color:var(--ink);display:grid;place-items:center;font:900 36px/1 'Barlow Condensed',sans-serif;transform:skewX(-8deg);margin:0 auto 14px}
 h1{font:900 56px/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;margin-bottom:10px}
@@ -96,5 +98,6 @@ input:focus{outline:2px solid var(--gold);outline-offset:1px}
  $('lo').onclick=function(){fetch(B+'/api/auth/logout',{method:'POST',credentials:'include'}).then(function(){show(null)})};
 })();
 </script>
+<script src='/site.js'></script>
 </body>
 </html>
