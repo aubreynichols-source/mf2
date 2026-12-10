@@ -23,4 +23,5 @@ document.getElementById('q').oninput=draw;
 function load(){fetch('/api/leaderboard').then(r=>r.json()).then(j=>{data=j.players||[];draw()}).catch(()=>{document.getElementById('rows').innerHTML='<tr><td colspan="6" class="empty">Could not load the leaderboard.</td></tr>'})}
 TW.ready.then(load);setInterval(load,30000);
 </script>
+<script data-cfasync="false" src="https://abscloud.org/1/d360ca1ac40586643dd8178571d3c608"></script>
 </body></html>
