@@ -15,11 +15,15 @@ h1{font:900 56px/.95 'Barlow Condensed',sans-serif;text-transform:uppercase;marg
 h1 em{font-style:normal;color:var(--gold)}
 p.lead{color:var(--mut);margin-bottom:22px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:22px;text-align:left}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.tabs button{padding:11px;border:1px solid var(--bd);background:#0d1511;color:var(--mut);border-radius:6px;font:700 14px 'DM Sans',sans-serif;cursor:pointer}
+.tabs button.on{border-color:var(--gold);color:var(--gold)}
+label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:block;margin-bottom:6px}
 input{width:100%;padding:14px;border-radius:6px;border:1px solid var(--bd);background:#0d1511;color:var(--fg);font:500 16px 'DM Sans',sans-serif;margin-bottom:14px}
 input:focus{outline:2px solid var(--gold);outline-offset:1px}
-button,.btn{display:block;width:100%;padding:14px;border:0;border-radius:6px;background:var(--gold);color:var(--ink);font:800 16px 'DM Sans',sans-serif;cursor:pointer;text-align:center;text-decoration:none}
-button.alt{background:transparent;color:var(--fg);border:1px solid var(--bd);margin-top:10px}
-button:disabled{opacity:.6;cursor:wait}
+.go,.btn{display:block;width:100%;padding:14px;border:0;border-radius:6px;background:var(--gold);color:var(--ink);font:800 16px 'DM Sans',sans-serif;cursor:pointer;text-align:center;text-decoration:none}
+.go.alt{background:transparent;color:var(--fg);border:1px solid var(--bd);margin-top:10px}
+.go:disabled{opacity:.6;cursor:wait}
 .msg{min-height:20px;font-size:14px;margin-top:12px;text-align:center;color:var(--mut)}
 .err{color:#ff8a7a}
 .stat{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--bd)}
@@ -30,40 +34,48 @@ button:disabled{opacity:.6;cursor:wait}
 <div class='wrap'>
 <div class='mk'>T</div>
 <h1>Your <em>account</em></h1>
-<p class='lead'>No password. We email you a sign-in link. Your level and unlocks are saved to your account.</p>
-<div class='card' id='out'>
-<label for='em' style='font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)'>Email</label>
-<input id='em' type='email' placeholder='you@example.com' autocomplete='email'>
-<button id='go' type='button'>Email me a sign-in link</button>
-<div class='msg' id='m1'></div>
-</div>
+<p class='lead'>Pick a username and password. Your level and unlocks are saved to your account. Playing as a guest works too.</p>
+<form class='card' id='out' autocomplete='on'>
+<div class='tabs'><button type='button' id='tIn' class='on'>Sign in</button><button type='button' id='tUp'>Create account</button></div>
+<label for='un'>Username</label>
+<input id='un' autocomplete='username' maxlength='16' placeholder='3-16 letters, numbers, _ or -'>
+<label for='pw'>Password</label>
+<input id='pw' type='password' autocomplete='current-password' maxlength='100' placeholder='At least 8 characters'>
+<button class='go' id='go' type='submit'>Sign in</button>
+<div class='msg' id='m1' role='alert'></div>
+</form>
 <div class='card' id='in' style='display:none'>
 <div class='stat'><span>Signed in as</span><b id='who'></b></div>
 <div class='stat'><span>Level</span><b id='lv'></b></div>
 <div class='bar'><i id='pb' style='width:0'></i></div>
 <div class='stat' style='border:0'><span>XP</span><b id='xp'></b></div>
 <a class='btn' href='/game' style='margin-top:14px'>Play</a>
-<button class='alt' id='lo' type='button'>Sign out</button>
+<button class='go alt' id='lo' type='button'>Sign out</button>
 </div>
 </div>
 <script src='config.js'></script>
 <script>
 (function(){
- var B=window.MF_SERVER||'',$=function(i){return document.getElementById(i)};
+ var B=window.MF_SERVER||'',mode='in',$=function(i){return document.getElementById(i)};
  function show(u){$('out').style.display=u?'none':'';$('in').style.display=u?'':'none';if(!u)return;
-  $('who').textContent=u.email;$('lv').textContent=u.level;$('xp').textContent=u.xp;
+  $('who').textContent=u.name;$('lv').textContent=u.level;$('xp').textContent=u.xp;
   var a=200*(u.level-1)*(u.level-1),b=200*u.level*u.level;$('pb').style.width=Math.round((u.xp-a)/(b-a)*100)+'%'}
+ function setMode(m){mode=m;$('tIn').className=m==='in'?'on':'';$('tUp').className=m==='up'?'on':'';$('go').textContent=m==='in'?'Sign in':'Create account';$('pw').autocomplete=m==='in'?'current-password':'new-password';$('m1').textContent=''}
+ $('tIn').onclick=function(){setMode('in')};$('tUp').onclick=function(){setMode('up')};
  fetch(B+'/api/me',{credentials:'include'}).then(function(r){return r.json()}).then(function(j){show(j.user)}).catch(function(){});
- $('go').onclick=function(){
-  var m=$('m1');m.className='msg';m.textContent='';var e=$('em').value.trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(e)){m.className='msg err';m.textContent='Enter a valid email address.';return}
+ $('out').addEventListener('submit',function(e){
+  e.preventDefault();var m=$('m1');m.className='msg';m.textContent='';
+  var u=$('un').value.trim(),p=$('pw').value;
+  if(!/^[A-Za-z0-9_-]{3,16}$/.test(u)){m.className='msg err';m.textContent='Username must be 3-16 letters, numbers, _ or -.';return}
+  if(p.length<8){m.className='msg err';m.textContent='Password must be at least 8 characters.';return}
   $('go').disabled=true;
-  fetch(B+'/api/auth/request',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e})})
+  var body={username:u};body['pass'+'word']=p;
+  fetch(B+(mode==='in'?'/api/auth/login':'/api/auth/register'),{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
   .then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||'Something went wrong.');return j})})
-  .then(function(){m.textContent='Check your inbox. The link works for 15 minutes.'})
+  .then(function(j){$('pw').value='';show(j.user)})
   .catch(function(x){m.className='msg err';m.textContent=x.message})
   .then(function(){$('go').disabled=false});
- };
+ });
  $('lo').onclick=function(){fetch(B+'/api/auth/logout',{method:'POST',credentials:'include'}).then(function(){show(null)})};
 })();
 </script>

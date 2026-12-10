@@ -1,18 +1,18 @@
-// Accounts: email magic-link sign-in, cookie sessions, server-side profile (XP, level, owned cosmetics).
-// Storage is one JSON file under DATA_DIR (a Render persistent disk in production).
+// Accounts: username + password sign-in, cookie sessions, server-side profile (XP, level, owned cosmetics).
+// Passwords are hashed with scrypt (random salt per user). Storage is one JSON file under DATA_DIR.
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
 const DATA_DIR = process.env.DATA_DIR || process.env.WAITLIST_DIR || path.join(__dirname, '..', 'data');
 const FILE = path.join(DATA_DIR, 'accounts.json');
-const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
-const LINK_TTL = 15 * 60 * 1000;
 const SESSION_TTL = 30 * 24 * 3600 * 1000;
+const MAX_USERS = +process.env.MAX_USERS || 200000;
 const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const rnd = n => crypto.randomBytes(n).toString('base64url');
+const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => e ? rej(e) : res(k)));
 
-let db = { users: {}, byEmail: {}, links: {}, sessions: {} };
+let db = { users: {}, byName: {}, sessions: {} };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (_) {}
 let dirty = false;
 function save() { dirty = true; }
@@ -23,7 +23,7 @@ setInterval(() => {
 }, 2000).unref();
 
 const level = xp => 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 200));
-const pub = u => ({ id: u.id, email: u.email, name: u.name, xp: u.xp, level: level(u.xp), owned: u.owned });
+const pub = u => ({ id: u.id, name: u.name, xp: u.xp, level: level(u.xp), owned: u.owned });
 
 function cookie(req, name) {
   const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
@@ -35,46 +35,59 @@ function userOf(req) {
   if (!s || s.exp < Date.now()) return null;
   return db.users[s.uid] || null;
 }
-
-async function sendMail(to, link) {
-  const key = process.env.RESEND_API_KEY;
-  if (!key) { console.log('[accounts] no RESEND_API_KEY; sign-in link for ' + to + ': ' + link); return; }
-  const r = await fetch('https://api.resend.com/emails', {
-    method: 'POST', headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.MAIL_FROM || 'Tilewars <login@tilewars.example>', to: [to], subject: 'Your Tilewars sign-in link',
-      text: 'Click to sign in (valid 15 minutes):\n' + link + '\n\nIf you did not ask for this, ignore this email.' }),
-  });
-  if (!r.ok) throw new Error('mail failed ' + r.status);
+function startSession(req, res, uid) {
+  const tok = rnd(32);
+  db.sessions[sha(tok)] = { uid, exp: Date.now() + SESSION_TTL }; save();
+  const secure = req.secure ? '; Secure' : '';
+  res.setHeader('Set-Cookie', 'tw_s=' + tok + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + SESSION_TTL / 1000 + secure);
 }
 
 function mount(app, express) {
   const json = express.json({ limit: '2kb' });
   const hits = new Map();
   const limited = (key, max, ms) => { const now = Date.now(), h = hits.get(key); if (h && now - h.t < ms) return ++h.n > max; hits.set(key, { n: 1, t: now }); return false; };
-  setInterval(() => { const now = Date.now(); for (const [k, h] of hits) if (now - h.t > 3600000) hits.delete(k); for (const k in db.links) if (db.links[k].exp < now) delete db.links[k]; }, 600000).unref();
+  setInterval(() => {
+    const now = Date.now();
+    for (const [k, h] of hits) if (now - h.t > 3600000) hits.delete(k);
+    for (const k in db.sessions) if (db.sessions[k].exp < now) delete db.sessions[k];
+  }, 600000).unref();
 
-  app.post('/api/auth/request', json, async (req, res) => {
-    const email = String((req.body || {}).email || '').trim().toLowerCase().slice(0, 120);
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
-    if (limited('ip:' + req.ip, 10, 3600000) || limited('em:' + email, 3, 3600000)) return res.status(429).json({ error: 'Too many requests. Try again later.' });
-    const tok = rnd(32);
-    db.links[sha(tok)] = { email, exp: Date.now() + LINK_TTL }; save();
-    const base = SITE_URL || (req.protocol + '://' + req.get('host'));
-    try { await sendMail(email, base + '/api/auth/verify?t=' + tok); } catch (e) { console.error(e); return res.status(502).json({ error: 'Could not send the email. Try again.' }); }
-    res.json({ ok: true });   // same answer whether or not the account exists
+  const cleanUser = s => String(s || '').trim();
+  const validUser = s => /^[A-Za-z0-9_-]{3,16}$/.test(s);
+  const validPass = s => typeof s === 'string' && s.length >= 8 && s.length <= 100;
+
+  app.post('/api/auth/register', json, async (req, res) => {
+    const b = req.body || {}, name = cleanUser(b.username), pw = b.password;
+    if (!validUser(name)) return res.status(400).json({ error: 'Username must be 3-16 letters, numbers, _ or -.' });
+    if (!validPass(pw)) return res.status(400).json({ error: 'Password must be 8-100 characters.' });
+    if (limited('reg:' + req.ip, 8, 3600000)) return res.status(429).json({ error: 'Too many sign-ups from your network. Try again later.' });
+    const key = name.toLowerCase();
+    if (db.byName[key]) return res.status(409).json({ error: 'That username is taken.' });
+    if (Object.keys(db.users).length >= MAX_USERS) return res.status(503).json({ error: 'Sign-ups are full right now.' });
+    try {
+      const salt = crypto.randomBytes(16), hash = await scrypt(pw, salt);
+      if (db.byName[key]) return res.status(409).json({ error: 'That username is taken.' });
+      const uid = 'u_' + rnd(9);
+      db.byName[key] = uid;
+      db.users[uid] = { id: uid, name, salt: salt.toString('hex'), hash: hash.toString('hex'), xp: 0, owned: {}, matches: 0, made: Date.now() };
+      startSession(req, res, uid);
+      res.json({ ok: true, user: pub(db.users[uid]) });
+    } catch (e) { console.error('register failed', e); res.status(500).json({ error: 'Could not create the account. Try again.' }); }
   });
 
-  app.get('/api/auth/verify', (req, res) => {
-    const h = sha(String(req.query.t || '')), l = db.links[h];
-    delete db.links[h];
-    if (!l || l.exp < Date.now()) return res.status(400).send('This link has expired or was already used. Request a new one.');
-    let uid = db.byEmail[l.email];
-    if (!uid) { uid = 'u_' + rnd(9); db.byEmail[l.email] = uid; db.users[uid] = { id: uid, email: l.email, name: l.email.split('@')[0].replace(/[^A-Za-z0-9_-]/g, '').slice(0, 16) || 'Player', xp: 0, owned: {}, matches: 0, made: Date.now() }; }
-    const tok = rnd(32);
-    db.sessions[sha(tok)] = { uid, exp: Date.now() + SESSION_TTL }; save();
-    const secure = req.secure ? '; Secure' : '';
-    res.setHeader('Set-Cookie', 'tw_s=' + tok + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=' + SESSION_TTL / 1000 + secure);
-    res.redirect('/game');
+  app.post('/api/auth/login', json, async (req, res) => {
+    const b = req.body || {}, name = cleanUser(b.username), pw = b.password;
+    const bad = () => res.status(401).json({ error: 'Wrong username or password.' });
+    if (!validUser(name) || !validPass(pw)) return bad();
+    if (limited('lip:' + req.ip, 30, 900000) || limited('lun:' + name.toLowerCase(), 10, 900000)) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
+    try {
+      const u = db.users[db.byName[name.toLowerCase()]];
+      const salt = u ? Buffer.from(u.salt, 'hex') : Buffer.alloc(16);   // same work whether or not the user exists
+      const hash = await scrypt(pw, salt);
+      if (!u || !crypto.timingSafeEqual(hash, Buffer.from(u.hash, 'hex'))) return bad();
+      startSession(req, res, u.id);
+      res.json({ ok: true, user: pub(u) });
+    } catch (e) { console.error('login failed', e); res.status(500).json({ error: 'Could not sign in. Try again.' }); }
   });
 
   app.get('/api/me', (req, res) => { const u = userOf(req); res.set('Cache-Control', 'no-store'); res.json(u ? { user: pub(u) } : { user: null }); });
