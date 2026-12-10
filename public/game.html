@@ -168,7 +168,7 @@ i.sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5p
 <div id="alerts" aria-live="polite" aria-label="Alerts about your territory"></div>
 <div class="hud-top" id="hudTop">
 <div class="hud-left">
-<a class="logo" href="/" title="Home" style="text-decoration:none">M</a>
+<a class="logo" href="/" title="Home" style="text-decoration:none">T</a><a class="hud-btn" href="/lobby" title="Lobby" style="text-decoration:none">Lobby</a><a class="hud-btn" href="/hideout" title="Hideout" style="text-decoration:none">Hideout</a>
 <span class="hud-map" id="mapName"></span><span class="hud-timer" id="clock">5:00</span>
 <span class="hud-land" title="Progress toward the win bar"><span id="sh" class="hud-bar-fill"></span></span><span class="hud-me" id="me"></span>
 </div>
@@ -1458,7 +1458,7 @@ function end(leader){
  else if(alive.length===1)title='Victory: last nation standing';
  else title=rows[0]===me?'Time is up: you hold the most land':'Time is up: '+rows[0].name+' holds the most land';
  sfx(/^Victory/.test(title)?'win':'lose');
- const won=/^Victory/.test(title),xpGain=Math.round(100+Math.min(400,(me.tiles/landTotal*100)*4)+(won?300:0)+(rank<=3?100:0)),lv0=passLevel(),pl0=playerLevel();lsSet('mf_xp',String(xpGet()+xpGain));const lv1=passLevel(),pl1=playerLevel(),LI=levelInfo();
+ const won=/^Victory/.test(title),xpGain=Math.round(100+Math.min(400,(me.tiles/landTotal*100)*4)+(won?300:0)+(rank<=3?100:0)),lv0=passLevel(),pl0=playerLevel();lsSet('mf_xp',String(xpGet()+xpGain));if(!MP)try{fetch('/api/xp/solo',{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({xp:xpGain})}).catch(()=>{})}catch(_){}const lv1=passLevel(),pl1=playerLevel(),LI=levelInfo();
  const sec=Math.floor(g.t/1000),list=rows.slice(0,8);if(!list.includes(me))list.push(me);
  $('#end').innerHTML='<h2>'+title+'</h2><p class="note" style="margin:0 0 6px">'+mpEsc(curMap.name)+' · '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' · '+diffKey+' AI · you finished #'+rank+' of '+rows.length+'</p><p class="note" style="margin:0 0 8px;color:var(--lime)">+'+xpGain+' XP · '+(pl1>pl0?'LEVEL UP! You are now level '+pl1:'Level '+pl1+' ('+LI.into+'/'+LI.span+' XP to next)')+(lv1>lv0?' · reached pass tier '+lv1+'!':' · pass tier '+lv1)+'</p>'+
   '<table><thead><tr><th>#</th><th>Nation</th><th>Land</th><th>Troops</th></tr></thead><tbody>'+

@@ -130,8 +130,12 @@ footer{padding:28px;text-align:center;color:var(--mut);font-size:12px;border-top
 <a href="#terrain">Terrain</a>
 <a href="#economy">Economy</a>
 <a href="#create">Create maps</a>
+<a href="/lobby">Lobby</a>
+<a href="/hideout">Hideout</a>
+<a href="/leaderboard">Leaderboard</a>
 </nav>
-<div class="acts"><a href="/waitlist" class="pill">Join waitlist</a></div>
+<div class="acts"><a href="/profile" id="acct" style="font-size:13px;color:var(--mut)">Sign in</a><a href="/waitlist" class="pill">Join waitlist</a></div>
+<script>fetch('/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{if(j.user){const a=document.getElementById('acct');a.textContent='Lv '+j.user.level+' · '+j.user.name}}).catch(()=>{})</script>
 </div>
 
 <section class="hero">

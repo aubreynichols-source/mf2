@@ -25,7 +25,7 @@ setInterval(() => {
 }, 2000).unref();
 
 const level = xp => 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 200));
-const pub = u => ({ id: u.id, name: u.name, xp: u.xp, level: level(u.xp), owned: u.owned, matches: u.matches || 0, wins: u.wins || 0, last: u.last || null });
+const pub = u => ({ id: u.id, name: u.name, xp: u.xp, solo: u.solo || 0, level: level(u.xp + (u.solo || 0)), owned: u.owned, matches: u.matches || 0, wins: u.wins || 0, last: u.last || null });
 
 function cookie(req, name) {
   const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
@@ -102,6 +102,19 @@ function mount(app, express) {
       lbAt = now;
     }
     res.set('Cache-Control', 'no-store'); res.json({ players: lb });
+  });
+  // Single-player XP is reported by the browser, so it is capped and kept apart from online XP.
+  // It raises your level; the leaderboard only counts online XP, which the server grants itself.
+  app.post('/api/xp/solo', json, (req, res) => {
+    const u = userOf(req); if (!u) return res.status(401).json({ error: 'Sign in first.' });
+    const n = Math.round(+((req.body || {}).xp) || 0);
+    if (!(n > 0)) return res.status(400).json({ error: 'Bad XP.' });
+    const now = Date.now(), day = new Date().toISOString().slice(0, 10);
+    if (u.soloAt && now - u.soloAt < 120000) return res.status(429).json({ error: 'Too soon.' });
+    if (u.soloDay !== day) { u.soloDay = day; u.soloToday = 0; }
+    const add = Math.max(0, Math.min(900, n, 6000 - u.soloToday));
+    u.solo = (u.solo || 0) + add; u.soloToday += add; u.soloAt = now; save();
+    res.json({ ok: true, added: add, user: pub(u) });
   });
   app.get('/api/me', (req, res) => { const u = userOf(req); res.set('Cache-Control', 'no-store'); res.json(u ? { user: pub(u) } : { user: null }); });
   app.post('/api/auth/logout', (req, res) => {

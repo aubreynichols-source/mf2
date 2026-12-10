@@ -12,7 +12,7 @@
  const localXp=()=>{try{return Math.max(0,+localStorage.getItem('mf_xp')||0)}catch(_){return 0}};
  const level=xp=>1+Math.floor(Math.sqrt(Math.max(0,xp)/200));
  const TW=window.TW={me:null,esc,localXp,level,
-  xp(){return Math.max(TW.me?TW.me.xp:0,localXp())},
+  xp(){return Math.max(TW.me?TW.me.xp+(TW.me.solo||0):0,localXp())},
   toast(msg){let t=document.getElementById('twToast');if(!t){t=document.createElement('div');t.id='twToast';t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),1600)}};
  TW.ready=fetch('/api/me',{credentials:'include'}).then(r=>r.json()).then(j=>{TW.me=j.user||null}).catch(()=>{}).then(()=>{
   const b=document.getElementById('twBadge');
