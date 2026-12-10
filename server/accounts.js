@@ -12,8 +12,10 @@ const sha = s => crypto.createHash('sha256').update(String(s)).digest('hex');
 const rnd = n => crypto.randomBytes(n).toString('base64url');
 const scrypt = (pw, salt) => new Promise((res, rej) => crypto.scrypt(pw, salt, 64, { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 }, (e, k) => e ? rej(e) : res(k)));
 
-let db = { users: {}, byName: {}, sessions: {} };
-try { db = Object.assign(db, JSON.parse(fs.readFileSync(FILE, 'utf8'))); } catch (_) {}
+// Null-prototype maps so names like __proto__ or constructor are ordinary keys.
+const dict = o => Object.assign(Object.create(null), o || {});
+let db = { users: dict(), byName: dict(), sessions: dict(), byIdent: dict() };
+try { const d = JSON.parse(fs.readFileSync(FILE, 'utf8')); db = { users: dict(d.users), byName: dict(d.byName), sessions: dict(d.sessions), byIdent: dict(d.byIdent) }; } catch (_) {}
 let dirty = false;
 function save() { dirty = true; }
 setInterval(() => {
@@ -79,12 +81,12 @@ function mount(app, express) {
     const b = req.body || {}, name = cleanUser(b.username), pw = b.password;
     const bad = () => res.status(401).json({ error: 'Wrong username or password.' });
     if (!validUser(name) || !validPass(pw)) return bad();
-    if (limited('lip:' + req.ip, 30, 900000) || limited('lun:' + name.toLowerCase(), 10, 900000)) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
+    if (limited('lip:' + req.ip, 30, 900000) || limited('lun:' + name.toLowerCase() + ':' + req.ip, 10, 900000)) return res.status(429).json({ error: 'Too many tries. Wait a few minutes.' });
     try {
       const u = db.users[db.byName[name.toLowerCase()]];
-      const salt = u ? Buffer.from(u.salt, 'hex') : Buffer.alloc(16);   // same work whether or not the user exists
+      const salt = u && u.hash ? Buffer.from(u.salt, 'hex') : Buffer.alloc(16);   // same work whether or not the user exists
       const hash = await scrypt(pw, salt);
-      if (!u || !crypto.timingSafeEqual(hash, Buffer.from(u.hash, 'hex'))) return bad();
+      if (!u || !u.hash || !crypto.timingSafeEqual(hash, Buffer.from(u.hash, 'hex'))) return bad();
       startSession(req, res, u.id);
       res.json({ ok: true, user: pub(u) });
     } catch (e) { console.error('login failed', e); res.status(500).json({ error: 'Could not sign in. Try again.' }); }
@@ -101,4 +103,32 @@ function mount(app, express) {
 const grantXp = (uid, n) => { const u = db.users[uid]; if (!u) return null; u.xp += Math.max(0, Math.min(2000, Math.round(n))); u.matches++; save(); return pub(u); };
 const grantItem = (uid, cat, id) => { const u = db.users[uid]; if (!u) return false; (u.owned[cat] || (u.owned[cat] = [])).includes(id) || u.owned[cat].push(id); save(); return true; };
 
-module.exports = { mount, userOf, grantXp, grantItem, level };
+// Passwordless accounts (Google, Apple, magic link). idents look like 'google:<sub>', 'apple:<sub>', 'email:<addr>'.
+// Only pass 'email:' idents for addresses the provider has verified, so one inbox maps to one account.
+function uniqueName(hint) {
+  let base = String(hint || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 12);
+  if (base.length < 3) base = 'player';
+  for (let i = 0; i < 50; i++) {
+    const n = i ? base + (1000 + crypto.randomInt(9000)) : base;
+    if (!db.byName[n.toLowerCase()]) return n;
+  }
+  return 'p_' + rnd(9).replace(/[^A-Za-z0-9]/g, '').slice(0, 12);
+}
+function linkOrCreate(idents, { email, name } = {}) {
+  idents = idents.filter(Boolean);
+  let uid = idents.map(i => db.byIdent[i]).find(id => id && db.users[id]);
+  if (!uid) {
+    if (Object.keys(db.users).length >= MAX_USERS) return null;
+    uid = 'u_' + rnd(9);
+    const n = uniqueName(name || (email || '').split('@')[0]);
+    db.byName[n.toLowerCase()] = uid;
+    db.users[uid] = { id: uid, name: n, salt: null, hash: null, email: email || null, xp: 0, owned: {}, matches: 0, made: Date.now() };
+  }
+  const u = db.users[uid];
+  if (email && !u.email) u.email = email;
+  for (const i of idents) db.byIdent[i] = uid;
+  save();
+  return u;
+}
+
+module.exports = { mount, userOf, grantXp, grantItem, level, linkOrCreate, startSession };

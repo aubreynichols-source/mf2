@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "dev": "MF_DEV=1 node server.js",
+    "dev": "node -e \"process.env.MF_DEV='1';require('./server.js')\"",
     "loadtest": "node tools/loadtest.js"
   },
   "dependencies": {

@@ -39,10 +39,17 @@ app.use((req, res, next) => {
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
 accounts.mount(app, express);
+require('./server/oauth').mount(app, express);
 // Waitlist sign-ups (email or phone) with a founder reward choice. Appended to data/waitlist.jsonl.
 const fs = require('fs');
 const WL_DIR = process.env.WAITLIST_DIR || path.join(__dirname, 'data');
 const wlHits = new Map();           // ip -> { n, t } simple rate limit
+setInterval(() => { const now = Date.now(); for (const [k, h] of wlHits) if (now - h.t > 60000) wlHits.delete(k); }, 300000).unref();
+// Contacts kept in memory, loaded once at startup, so sign-ups never re-read the whole file.
+const WL_FILE = path.join(WL_DIR, 'waitlist.jsonl');
+const wlSet = new Set();
+try { fs.mkdirSync(WL_DIR, { recursive: true }); } catch (e) { console.error('waitlist dir failed', e); }
+try { for (const l of fs.readFileSync(WL_FILE, 'utf8').split('\n')) { if (!l) continue; try { wlSet.add(JSON.parse(l).contact); } catch (_) {} } } catch (_) {}
 app.post('/api/waitlist', express.json({ limit: '2kb' }), (req, res) => {
   const ip = req.ip || 'x', now = Date.now();
   const h = wlHits.get(ip);
@@ -54,13 +61,11 @@ app.post('/api/waitlist', express.json({ limit: '2kb' }), (req, res) => {
   else { const d = contact.replace(/[^0-9]/g, ''); if (d.length < 8 || d.length > 15) return res.status(400).json({ error: 'Enter a valid phone number with country code.' }); contact = '+' + d; }
   const reward = b.reward === 'ship' ? 'ship' : 'trail';
   const name = cleanName(b.name);
-  try {
-    fs.mkdirSync(WL_DIR, { recursive: true });
-    const file = path.join(WL_DIR, 'waitlist.jsonl');
-    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').split('\n').some(l => l.includes(JSON.stringify(contact)))) return res.json({ ok: true, dup: true });
-    fs.appendFileSync(file, JSON.stringify({ t: new Date().toISOString(), type, contact, name, reward }) + '\n');
-    res.json({ ok: true });
-  } catch (e) { console.error('waitlist write failed', e); res.status(500).json({ error: 'Could not save. Try again.' }); }
+  if (wlSet.has(contact)) return res.json({ ok: true, dup: true });
+  wlSet.add(contact);
+  fs.promises.appendFile(WL_FILE, JSON.stringify({ t: new Date().toISOString(), type, contact, name, reward }) + '\n')
+    .then(() => res.json({ ok: true }))
+    .catch(e => { wlSet.delete(contact); console.error('waitlist write failed', e); res.status(500).json({ error: 'Could not save. Try again.' }); });
 });
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: 0 }));
 
@@ -219,6 +224,8 @@ io.on('connection', sock => {
     if (old && rooms.get(old.code) === old) {
       const p = old.players.find(q => q.token === token);
       if (p) {
+        const acct = accounts.userOf(sock.handshake);
+        if (p.uid && (!acct || acct.id !== p.uid)) { sock.emit('busy', 'Sign in to the same account to rejoin.'); return; }
         if (p.sock && p.sock !== sock) p.sock.disconnect(true);
         p.sock = sock; room = old; me = p;
         if (room.phase === 'lobby') sendLobby(room); else if (room.sim) sendFull(room, p);
