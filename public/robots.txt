@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Disallow: /game
+Disallow: /profile
+Disallow: /settings
+Disallow: /results
+Disallow: /hideout
+Disallow: /creator
+Disallow: /signin
+Disallow: /api/
+
+Sitemap: https://tilewars.xyz/sitemap.xml

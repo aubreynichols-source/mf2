@@ -72,6 +72,9 @@ app.post('/api/waitlist', express.json({ limit: '2kb' }), (req, res) => {
     .then(() => res.json({ ok: true }))
     .catch(e => { wlSet.delete(contact); console.error('waitlist write failed', e); res.status(500).json({ error: 'Could not save. Try again.' }); });
 });
+app.get('/ads.txt', (req, res) => { const t = (process.env.ADS_TXT || '').replace(/\n/g, '
+').trim(); if (!t) return res.status(404).type('text/plain').send(''); res.type('text/plain').send(t + '
+'); });
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'], maxAge: 0 }));
 
 const server = http.createServer(app);

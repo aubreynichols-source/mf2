@@ -6,7 +6,7 @@
  h.innerHTML='<div class="top-in"><a class="logo" href="/"><i>T</i><b>TILEWARS</b></a><nav class="nav" aria-label="Main">'+LINKS.map(([u,n])=>'<a href="'+u+'"'+(path===u?' class="on"':'')+'>'+n+'</a>').join('')+'</nav><a class="bal" id="twBadge" href="/signin">Sign in</a></div>';
  document.body.prepend(h);
  const f=document.createElement('footer');f.className='foot';
- f.innerHTML='<div class="foot-in"><div><a href="/terms">Terms</a><a href="/terms#privacy">Privacy &amp; ads</a><a href="/math">Game math</a><a href="/settings">Settings</a><a href="/waitlist">Waitlist</a></div><div>Tilewars · free to play</div></div>';
+ f.innerHTML='<div class="foot-in"><div><a href="/how-to-play">How to play</a><a href="/about">About &amp; contact</a><a href="/terms">Terms</a><a href="/terms#privacy">Privacy &amp; ads</a><a href="/math">Game math</a><a href="/settings">Settings</a><a href="/waitlist">Waitlist</a></div><div>Tilewars · free to play</div></div>';
  document.body.append(f);
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
  const localXp=()=>{try{return Math.max(0,+localStorage.getItem('mf_xp')||0)}catch(_){return 0}};
