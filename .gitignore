@@ -8,3 +8,7 @@ tools/pages/build/
 Thumbs.db
 
 data/
+
+*.zip
+*.pyc
+__pycache__/
