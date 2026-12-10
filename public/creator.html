@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Your maps</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+</head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Map creator</p><h1>Your <em>maps</em></h1><p class="lede">Maps you build are saved in this browser. You can test them against the AI any time.</p></div><a class="btn pri" href="/create">New map</a></div>
+<div class="tw"><table><thead><tr><th>Map</th><th>Size</th><th>Nations</th><th>Status</th><th class="r"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="card" style="margin-top:16px"><p class="lbl">Coming next</p><p style="margin:0">A shared map gallery, where your maps get reviewed and played by everyone with your name on them. <a href="/waitlist">Join the waitlist</a> for early access.</p></div>
+</main>
+<script src="/site.js"></script>
+<script>
+let d=null;try{d=JSON.parse(localStorage.getItem('mf_map_draft')||'null')}catch(_){}
+const tb=document.getElementById('rows');
+if(!d)tb.innerHTML='<tr><td colspan="5" class="empty">No maps yet. <a href="/create">Build your first one</a>.</td></tr>';
+else{const tr=document.createElement('tr');tr.innerHTML='<td><b></b></td><td class="mono">'+(+d.w||0)+' × '+(+d.h||0)+'</td><td class="mono">'+((d.nations||[]).length)+'</td><td><span class="pill info">Draft</span></td><td class="r"><a class="btn" href="/create">Edit</a> <a class="btn pri" href="/game?map=custom">Play it</a></td>';tr.querySelector('b').textContent=d.name||'Custom map';tb.append(tr)}
+</script>
+</body></html>

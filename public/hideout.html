@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Hideout</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+<style>
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.it{display:flex;flex-direction:column;gap:6px;padding:16px}
+.it.eq{border-color:var(--lime)}
+.it .sw2{display:block;height:46px;border-radius:8px;margin-bottom:4px}
+.it b{font:800 19px/1.1 var(--display);text-transform:uppercase}
+.it .tier{font:700 10.5px var(--body);letter-spacing:.1em;text-transform:uppercase}
+.it p{margin:0;font-size:13px;flex:1}
+.it .btn{margin-top:6px;padding:8px 12px}
+</style></head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Hideout</p><h1>Your <em>look</em></h1><p class="lede">Cosmetics unlock as you level up. Play matches to earn XP, then come back and claim them. Nothing here costs money.</p></div>
+<div class="card" style="min-width:260px"><p class="lbl">Your level</p><div class="num" id="lv">1</div><div class="bar"><i id="lvb" style="width:0"></i></div><p class="mut" id="lvt" style="margin:0;font-size:13px"></p></div></div>
+<div class="card"><p class="lbl">Season 1 pass</p><div class="row" style="justify-content:space-between"><b id="pass" style="font:800 22px var(--display)"></b><span class="pill">Both reward tracks free this season</span></div><div class="bar"><i id="passb" style="width:0"></i></div><p class="mut" style="margin:0;font-size:13px">Every 400 XP moves you up a tier. Season rewards unlock on their own when you reach their tier.</p></div>
+<div id="cats"></div>
+</main>
+<script src="/skins.js"></script>
+<script src="/site.js"></script>
+<script>
+const REQ={Standard:1,Common:3,Rare:6,Epic:10,Legendary:15};
+// Season 1: the premium track is free for everyone.
+{const o=ownLoad();if(o.pass!==PASS.season){o.pass=PASS.season;lsSet('mf_owned',JSON.stringify(o))}}
+const equipped=cat=>cat==='color'?colorLoad():skinLoad()[cat];
+function equip(cat,id){if(cat==='color')lsSet('mf_color',id);else{const e=skinLoad();e[cat]=id;skinSave(e)}}
+function draw(){
+ const xp=TW.xp(),L=TW.level(xp),a=200*(L-1)*(L-1),b=200*L*L;
+ document.getElementById('lv').textContent=L;document.getElementById('lvb').style.width=Math.round((xp-a)/(b-a)*100)+'%';
+ document.getElementById('lvt').textContent=(xp-a)+' / '+(b-a)+' XP to level '+(L+1);
+ const pl=passLevel();document.getElementById('pass').textContent='Tier '+pl+' of '+PASS.tiers;document.getElementById('passb').style.width=Math.round(pl/PASS.tiers*100)+'%';
+ const box=document.getElementById('cats');box.innerHTML='';
+ for(const[cat,label]of SHOP_CATS){const items=SKINS[cat]||[];if(!items.length)continue;
+  const sec=document.createElement('section');sec.innerHTML='<h2></h2><div class="items"></div>';sec.querySelector('h2').textContent=label;
+  for(const it of items){
+   const own=isOwned(cat,it.id),pt=passTierOf(cat,it.id),req=it.tier==='Season'?null:(REQ[it.tier]||1),eq=equipped(cat)===it.id;
+   const c=document.createElement('div');c.className='card it'+(eq?' eq':'');
+   c.innerHTML='<i class="sw2"></i><b></b><span class="tier"></span><p class="mut"></p><button class="btn" type="button"></button>';
+   c.querySelector('.sw2').style.background=cat==='color'?it.id:'linear-gradient(135deg,'+(TIER_COL[it.tier]||'#83958a')+',#111a15)';
+   c.querySelector('b').textContent=it.name;const tr=c.querySelector('.tier');tr.textContent=it.tier||'';tr.style.color=TIER_COL[it.tier]||'';
+   c.querySelector('p').textContent=it.desc||'';
+   const btn=c.querySelector('button');
+   if(eq){btn.textContent='Equipped';btn.disabled=true}
+   else if(own){btn.textContent='Equip';btn.onclick=()=>{equip(cat,it.id);TW.toast(it.name+' equipped');draw()}}
+   else if(req==null||(pt&&L<req)){btn.textContent=pt?'Season tier '+pt.tier:'Season reward';btn.disabled=true}
+   else if(L>=req){btn.textContent='Unlock';btn.className='btn pri';btn.onclick=()=>{ownAdd(cat,it.id);equip(cat,it.id);TW.toast(it.name+' unlocked');draw()}}
+   else{btn.textContent='Reach level '+req;btn.disabled=true}
+   sec.querySelector('.items').append(c)}
+  box.append(sec)}
+}
+TW.ready.then(draw);
+</script>
+</body></html>

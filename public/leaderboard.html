@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Leaderboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+</head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Leaderboard</p><h1>Top <em>commanders</em></h1><p class="lede">Signed-in players, ranked from real online matches. It refreshes every 30 seconds.</p></div>
+<div class="seg" role="group" aria-label="Rank by" id="by"><button class="on" data-v="xp">XP</button><button data-v="wins">Wins</button><button data-v="matches">Matches</button></div></div>
+<div class="row" style="margin-bottom:14px"><input type="text" id="q" placeholder="Find a player" aria-label="Find a player" style="max-width:320px"></div>
+<div class="tw"><table><thead><tr><th>#</th><th>Player</th><th class="r">Level</th><th class="r">XP</th><th class="r">Wins</th><th class="r">Matches</th></tr></thead><tbody id="rows"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div>
+</main>
+<script src="/site.js"></script>
+<script>
+let data=[],by='xp';
+function draw(){const q=document.getElementById('q').value.trim().toLowerCase(),tb=document.getElementById('rows');
+ const s=[...data].sort((a,b)=>b[by]-a[by]||b.xp-a.xp);tb.innerHTML='';
+ s.forEach((p,i)=>{if(q&&!p.name.toLowerCase().includes(q))return;const tr=document.createElement('tr');if(TW.me&&TW.me.name===p.name)tr.className='me';
+  tr.innerHTML='<td class="mono">'+(i+1)+'</td><td><b></b></td><td class="r mono">'+p.level+'</td><td class="r mono">'+p.xp.toLocaleString()+'</td><td class="r mono">'+p.wins+'</td><td class="r mono">'+p.matches+'</td>';
+  tr.querySelector('b').textContent=p.name;tb.append(tr)});
+ if(!tb.children.length)tb.innerHTML='<tr><td colspan="6" class="empty">'+(data.length?'No player matches that name.':'No ranked players yet. Sign in and finish an online match to be first.')+'</td></tr>'}
+document.querySelectorAll('#by button').forEach(b=>b.onclick=()=>{by=b.dataset.v;document.querySelectorAll('#by button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+document.getElementById('q').oninput=draw;
+function load(){fetch('/api/leaderboard').then(r=>r.json()).then(j=>{data=j.players||[];draw()}).catch(()=>{document.getElementById('rows').innerHTML='<tr><td colspan="6" class="empty">Could not load the leaderboard.</td></tr>'})}
+TW.ready.then(load);setInterval(load,30000);
+</script>
+</body></html>

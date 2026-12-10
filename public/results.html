@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Results</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+</head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Results</p><h1 id="t">Your last <em>match</em></h1><p class="lede" id="s"></p></div><a class="btn pri" href="/game?mp">Play again</a></div>
+<div class="grid k4" id="k"></div>
+<div class="card empty" id="none" hidden>No online match recorded yet. <a href="/signin">Sign in</a>, then finish a multiplayer match.</div>
+</main>
+<script src="/site.js"></script>
+<script>
+TW.ready.then(()=>{const l=TW.me&&TW.me.last;if(!l){document.getElementById('none').hidden=false;return}
+ document.getElementById('t').innerHTML=l.won?'You <em>won</em>':'You finished <em>#'+l.rank+'</em>';
+ document.getElementById('s').textContent='Online match with '+l.of+' players · '+new Date(l.t).toLocaleString();
+ const K=[['Place',l.rank+' / '+l.of],['Land held',(l.share*100).toFixed(1)+'%'],['XP earned','+'+(l.xp||0)],['Result',l.won?'Victory':'Survived']];
+ document.getElementById('k').innerHTML=K.map(([a,b])=>'<div class="card"><p class="lbl">'+a+'</p><div class="num">'+b+'</div></div>').join('')});
+</script>
+</body></html>

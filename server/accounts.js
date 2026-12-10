@@ -25,7 +25,7 @@ setInterval(() => {
 }, 2000).unref();
 
 const level = xp => 1 + Math.floor(Math.sqrt(Math.max(0, xp) / 200));
-const pub = u => ({ id: u.id, name: u.name, xp: u.xp, level: level(u.xp), owned: u.owned });
+const pub = u => ({ id: u.id, name: u.name, xp: u.xp, level: level(u.xp), owned: u.owned, matches: u.matches || 0, wins: u.wins || 0, last: u.last || null });
 
 function cookie(req, name) {
   const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
@@ -92,6 +92,17 @@ function mount(app, express) {
     } catch (e) { console.error('login failed', e); res.status(500).json({ error: 'Could not sign in. Try again.' }); }
   });
 
+  // Top players by XP, cached for 30 seconds so the page can poll it cheaply.
+  let lb = [], lbAt = 0;
+  app.get('/api/leaderboard', (req, res) => {
+    const now = Date.now();
+    if (now - lbAt > 30000) {
+      lb = Object.values(db.users).filter(u => (u.matches || 0) > 0).sort((a, b) => b.xp - a.xp).slice(0, 100)
+        .map(u => ({ name: u.name, level: level(u.xp), xp: u.xp, wins: u.wins || 0, matches: u.matches || 0 }));
+      lbAt = now;
+    }
+    res.set('Cache-Control', 'no-store'); res.json({ players: lb });
+  });
   app.get('/api/me', (req, res) => { const u = userOf(req); res.set('Cache-Control', 'no-store'); res.json(u ? { user: pub(u) } : { user: null }); });
   app.post('/api/auth/logout', (req, res) => {
     const tok = cookie(req, 'tw_s'); if (tok) { delete db.sessions[sha(tok)]; save(); }
@@ -100,7 +111,13 @@ function mount(app, express) {
 }
 
 // Server-side grants. Called only by trusted server code (match results, verified payments), never by a client request.
-const grantXp = (uid, n) => { const u = db.users[uid]; if (!u) return null; u.xp += Math.max(0, Math.min(2000, Math.round(n))); u.matches++; save(); return pub(u); };
+const grantXp = (uid, n, last) => {
+  const u = db.users[uid]; if (!u) return null;
+  const add = Math.max(0, Math.min(2000, Math.round(n)));
+  u.xp += add; u.matches = (u.matches || 0) + 1;
+  if (last) { u.last = Object.assign({}, last, { xp: add }); if (last.won) u.wins = (u.wins || 0) + 1; }
+  save(); return pub(u);
+};
 const grantItem = (uid, cat, id) => { const u = db.users[uid]; if (!u) return false; (u.owned[cat] || (u.owned[cat] = [])).includes(id) || u.owned[cat].push(id); save(); return true; };
 
 // Passwordless accounts (Google, Apple, magic link). idents look like 'google:<sub>', 'apple:<sub>', 'email:<addr>'.

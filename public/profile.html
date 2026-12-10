@@ -1,0 +1,38 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Profile</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+<style>.av{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font:900 40px var(--display);color:var(--ink);background:var(--lime);flex-shrink:0}</style>
+</head><body>
+<main>
+<div class="head"><div class="row" style="gap:20px"><div class="av" id="av">?</div><div><p class="eyebrow">Profile</p><h1 id="nm">Guest</h1><p class="lede" id="sub"></p></div></div>
+<div class="row"><a class="btn" href="/hideout">Hideout</a><a class="btn" href="/settings">Settings</a><a class="btn pri" id="act" href="/signin">Sign in</a></div></div>
+<div class="card" style="margin-bottom:16px"><p class="lbl">Level</p><div class="num" id="lv">1</div><div class="bar"><i id="lvb" style="width:0"></i></div><p class="mut" id="lvt" style="margin:0;font-size:13px"></p></div>
+<div class="grid k4">
+<div class="card"><p class="lbl">XP</p><div class="num" id="xp">0</div></div>
+<div class="card"><p class="lbl">Online matches</p><div class="num" id="mt">0</div></div>
+<div class="card"><p class="lbl">Online wins</p><div class="num" id="wn">0</div></div>
+<div class="card"><p class="lbl">Cosmetics owned</p><div class="num" id="ow">0</div></div>
+</div>
+<h2>Last online match</h2>
+<div class="card" id="last"><p class="empty" style="margin:0">No online match yet. Sign in and play multiplayer to record one.</p></div>
+<p class="mut" id="note" style="font-size:13px;margin-top:18px"></p>
+</main>
+<script src="/skins.js"></script>
+<script src="/site.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+function ago(t){const s=Math.round((Date.now()-t)/1000);return s<90?'just now':s<5400?Math.round(s/60)+' min ago':s<172800?Math.round(s/3600)+' h ago':Math.round(s/86400)+' days ago'}
+TW.ready.then(()=>{
+ const u=TW.me,xp=TW.xp(),L=TW.level(xp),a=200*(L-1)*(L-1),b=200*L*L;
+ $('nm').textContent=u?u.name:'Guest';$('av').textContent=(u?u.name:'G')[0].toUpperCase();
+ $('sub').textContent=u?'Signed in. Your level and online results are saved to your account.':'Playing as a guest. Progress is saved in this browser only.';
+ $('lv').textContent=L;$('lvb').style.width=Math.round((xp-a)/(b-a)*100)+'%';$('lvt').textContent=(xp-a)+' / '+(b-a)+' XP to level '+(L+1);
+ $('xp').textContent=xp.toLocaleString();$('mt').textContent=u?u.matches||0:0;$('wn').textContent=u?u.wins||0:0;
+ let n=0;for(const[cat]of SHOP_CATS)for(const it of SKINS[cat]||[])if(it.price>0&&isOwned(cat,it.id))n++;$('ow').textContent=n;
+ if(u){$('act').textContent='Sign out';$('act').href='#';$('act').className='btn';$('act').onclick=e=>{e.preventDefault();fetch('/api/auth/logout',{method:'POST',credentials:'include'}).then(()=>location.reload())}}
+ if(u&&u.last){const l=u.last;$('last').innerHTML='<div class="row" style="justify-content:space-between"><div><b style="font:800 26px var(--display)">'+(l.won?'Victory':'#'+l.rank+' of '+l.of)+'</b><p class="mut" style="margin:4px 0 0">'+(l.share*100).toFixed(1)+'% of the land · +'+(l.xp||0)+' XP · '+ago(l.t)+'</p></div><a class="btn pri" href="/results">Full result</a></div>'}
+ if(!u&&TW.localXp()>0)$('note').textContent='Your guest XP comes from single-player matches. Sign in to keep online results on your account.';
+});
+</script>
+</body></html>

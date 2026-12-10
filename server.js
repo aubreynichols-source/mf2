@@ -38,6 +38,11 @@ app.use((req, res, next) => {
   next();
 });
 app.get('/healthz', (req, res) => res.json({ ok: true, tickAvgMs: perf.ticks ? +(perf.ms / perf.ticks).toFixed(2) : 0, tickMaxMs: +perf.max.toFixed(1), rooms: rooms.size, players: [...rooms.values()].reduce((n, r) => n + r.players.length, 0) }));
+// Public rooms for the lobby page. Private rooms (made with a code) stay hidden.
+app.get('/api/rooms', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ max: MAX_PLAYERS, rooms: [...rooms.values()].filter(r => r.public).map(r => ({ code: r.code, phase: r.phase, players: r.players.length, startsIn: r.startsIn })) });
+});
 accounts.mount(app, express);
 require('./server/oauth').mount(app, express);
 // Waitlist sign-ups (email or phone) with a founder reward choice. Appended to data/waitlist.jsonl.
@@ -187,7 +192,7 @@ function tickRoom(room) {
         if (!rank) continue;
         const r = finalRes[rank - 1], won = over.leader === p.pid;
         const xp = 100 + Math.min(400, r.share * 100 * 4) + (won ? 300 : 0) + (rank <= 3 ? 100 : 0);
-        try { accounts.grantXp(p.uid, xp); } catch (e) { console.error('grantXp failed', e); }
+        try { accounts.grantXp(p.uid, xp, { t: Date.now(), rank, of: finalRes.length, share: +r.share.toFixed(4), won }); } catch (e) { console.error('grantXp failed', e); }
       }
       console.log(`[${room.code}] match over`, JSON.stringify(sim.results().slice(0, 3)));
       setTimeout(() => destroyRoom(room), 30000);

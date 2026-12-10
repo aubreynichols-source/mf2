@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Lobby</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+<style>.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}.rooms b{font:800 24px var(--display)}</style>
+</head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Lobby</p><h1>Pick your <em>front</em></h1><p class="lede">Every match is free. Join an open room, start a private one for friends, or warm up against the AI.</p></div>
+<a class="btn pri" href="/game?mp">Quick match</a></div>
+<div class="grid k4">
+<div class="card"><p class="lbl">Private room</p><p class="mut" style="margin:0 0 12px;font-size:14px">Make a code and send it to friends.</p><button class="btn pri" id="mk" type="button">Create room</button><p class="mono" id="code" style="margin:12px 0 0;word-break:break-all"></p></div>
+<div class="card"><p class="lbl">Join with a code</p><form id="jf" class="row"><input type="text" id="jc" maxlength="8" placeholder="ABC12" aria-label="Room code" style="flex:1;min-width:0;text-transform:uppercase"><button class="btn" type="submit">Join</button></form></div>
+<div class="card"><p class="lbl">Single player</p><div class="row"><a class="btn" href="/game?quick">Practice</a><a class="btn" href="/game?quick&amp;blitz">Blitz</a><a class="btn" href="/game?quick&amp;zombie">Zombies</a></div></div>
+</div>
+<h2>Open rooms</h2>
+<div class="rooms" id="list"><p class="empty">Loading…</p></div>
+</main>
+<script src="/site.js"></script>
+<script>
+const list=document.getElementById('list');
+function load(){fetch('/api/rooms',{cache:'no-store'}).then(r=>r.json()).then(j=>{
+ const R=j.rooms||[];list.innerHTML='';
+ if(!R.length){list.innerHTML='<p class="empty" style="grid-column:1/-1">No open rooms right now. Hit Quick match and one opens for you.</p>';return}
+ for(const r of R){const c=document.createElement('div');c.className='card';const live=r.phase!=='lobby';
+  c.innerHTML='<div class="row" style="justify-content:space-between"><b>'+TW.esc(r.code)+'</b><span class="pill'+(live?' warn':'')+'">'+(live?'In progress':r.startsIn!=null?'Starts in '+r.startsIn+'s':'Waiting')+'</span></div><div class="bar"><i style="width:'+Math.round(r.players/j.max*100)+'%"></i></div><p class="mut" style="margin:0 0 12px;font-size:13px">'+r.players+' / '+j.max+' players</p>'+(live?'<button class="btn" disabled>Started</button>':'<a class="btn pri" href="/game?room='+encodeURIComponent(r.code)+'">Join</a>');
+  list.append(c)}
+}).catch(()=>{list.innerHTML='<p class="empty">Could not reach the match server.</p>'})}
+load();setInterval(load,3000);
+document.getElementById('mk').onclick=()=>{const a=new Uint8Array(5);crypto.getRandomValues(a);const code=Array.from(a,b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''),url=location.origin+'/game?room='+code;
+ const p=document.getElementById('code');p.innerHTML='Code <b>'+code+'</b><br><a href="/game?room='+code+'">Open room</a> · <a href="#" id="cp">Copy link</a>';
+ document.getElementById('cp').onclick=e=>{e.preventDefault();navigator.clipboard.writeText(url).then(()=>TW.toast('Link copied'))}};
+document.getElementById('jf').onsubmit=e=>{e.preventDefault();const c=document.getElementById('jc').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(c)location.href='/game?room='+c};
+</script>
+</body></html>

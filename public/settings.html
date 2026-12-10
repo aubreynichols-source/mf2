@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tilewars | Settings</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="/site.css">
+<style>.f{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--bd)}.f:last-child{border:0}.f small{display:block;color:var(--mut)}
+.cols{display:flex;gap:8px;flex-wrap:wrap}.cols button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}.cols button.on{border-color:#fff}
+.rg{display:flex;align-items:center;gap:10px;min-width:200px}.rg input{flex:1;accent-color:var(--lime)}</style>
+</head><body>
+<main>
+<div class="head"><div><p class="eyebrow">Settings</p><h1>Your <em>setup</em></h1><p class="lede">Changes save as you make them, in this browser.</p></div></div>
+<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+<section class="card"><p class="lbl">Player</p>
+<div class="f"><div><b><label for="nm">Match name</label></b><small>Shown to other players. Letters, numbers, space, _ or -.</small></div><input type="text" id="nm" maxlength="16" style="max-width:200px"></div>
+<div class="f" style="flex-wrap:wrap"><div><b>Nation colour</b><small>Unlock more in the <a href="/hideout">Hideout</a>.</small></div><div class="cols" id="cols"></div></div></section>
+<section class="card"><p class="lbl">Gameplay &amp; sound</p>
+<div class="f"><div><b><label for="send">Default send</label></b><small>Share of your army each click sends.</small></div><div class="rg"><input type="range" id="send" min="5" max="100" step="5"><span class="mono" id="sendv"></span></div></div>
+<div class="f"><div><b><label for="vol">Volume</label></b></div><div class="rg"><input type="range" id="vol" min="0" max="100"><span class="mono" id="volv"></span></div></div>
+<div class="f"><div><b><label for="sfx">Battle sounds</label></b></div><input type="checkbox" id="sfx" style="width:22px;height:22px;accent-color:#b9f55c"></div>
+<div class="f"><div><b>Tutorial</b><small>Show the how-to-play steps again next match.</small></div><button class="btn" id="tut" type="button">Reset</button></div></section>
+</div>
+</main>
+<script src="/skins.js"></script>
+<script src="/site.js"></script>
+<script>
+const $=i=>document.getElementById(i),saved=()=>TW.toast('Saved');
+$('nm').value=lsGet('mf_name','');$('nm').onchange=()=>{const v=$('nm').value.replace(/[^A-Za-z0-9 _-]/g,'').trim().slice(0,16);$('nm').value=v;if(v){lsSet('mf_name',v);saved()}};
+function cols(){const box=$('cols'),cur=colorLoad();box.innerHTML='';for(const c of SKINS.color||[]){if(!isOwned('color',c.id))continue;const b=document.createElement('button');b.type='button';b.style.background=c.id;b.title=c.name;b.setAttribute('aria-label',c.name);if(c.id===cur)b.className='on';b.onclick=()=>{lsSet('mf_color',c.id);cols();saved()};box.append(b)}}cols();
+const sv=+lsGet('mf_send','20')||20;$('send').value=sv;$('sendv').textContent=sv+'%';$('send').oninput=()=>{$('sendv').textContent=$('send').value+'%'};$('send').onchange=()=>{lsSet('mf_send',$('send').value);saved()};
+const vv=lsGet('mf_vol','70');$('vol').value=vv;$('volv').textContent=vv;$('vol').oninput=()=>{$('volv').textContent=$('vol').value};$('vol').onchange=()=>{lsSet('mf_vol',$('vol').value);saved()};
+$('sfx').checked=lsGet('mf_sfx','1')!=='0';$('sfx').onchange=()=>{lsSet('mf_sfx',$('sfx').checked?'1':'0');saved()};
+$('tut').onclick=()=>{try{localStorage.removeItem('mf_tut_done')}catch(_){}TW.toast('Tutorial will show next match')};
+</script>
+</body></html>
