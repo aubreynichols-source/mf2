@@ -17,7 +17,7 @@ function MPX_enc(v){
  if(v._u&&v.tile!==undefined&&v.type)return{$r:v._u};
  const o={};for(const k in v){const x=v[k];if(x===null||typeof x!=='object')o[k]=x}return o;
 }
-const MPX_SKIP={pulse:1,L:1,stops:1,eco:1,rr:1,si:1};
+const MPX_SKIP={pulse:1,L:1,stops:1,eco:1,rr:1,si:1,aim:1,fx:1,fy:1,ox1:1,oy1:1};
 function MPX_list(name,arr,full){
  const ids=[],d={},seen=new Set();
  for(const o of arr){
@@ -86,6 +86,7 @@ globalThis.MPX={
   const p=P[pid];if(!p||pid>=MPX_n||!c||typeof c!=='object')return{r:'x'};
   if(g.pick||g.over)return{r:'The match is not running.'};if(!p.alive)return{r:'You are out of this match.'};
   const f=Math.max(.05,Math.min(1,+c.f||.2)),i=c.i;
+  if(c.t==='steer'){const x=+c.x,y=+c.y;if(!isFinite(x)||!isFinite(y))return{r:'x'};let m=null;for(const q of missiles)if(q.owner===pid&&q.t/q.dur<STEER_LOCK)m=q;if(!m)return{r:'No missile to steer.'};m.aim=[Math.max(0,Math.min(W-1,x)),Math.max(0,Math.min(H-1,y))];return{r:''}}
   if(c.t==='atk'){const o=c.o;if(o!==NEUTRAL&&(!Number.isInteger(o)||o<0||o>=P.length||o===pid||!P[o].alive))return{r:'far'};return{r:startAttack(p,o,p.troops*f)}}
   if(!Number.isInteger(i)||i<0||i>=W*H)return{r:'x'};
   if(c.t==='boat'){SEND=f;const n=boats.length,r=launchBoat(p,i);return{r,x:!r&&boats.length>n?boats[boats.length-1].troops:0}}

@@ -488,6 +488,15 @@ const ESCALATE={warship:1,launcher:1,interceptor:1,town:1,factory:1,port:1,subba
 const COASTAL={port:1,subbase:1};
 function costOf(p,t){return COST[t]*(ESCALATE[t]?Math.pow(2,owned(p,t)):1)}
 const MISSILE_R=16,INTERCEPT_R=70,LAUNCH_CD=6000,INTERCEPT_CD=5000,STRUCT_GAP=12,BOAT_SPEED=30,BOAT_MAX=1400;
+// Guided missiles: the owner can drag the impact point while in flight, at a limited rate, up to a limited distance, and not in the final dive.
+const STEER_RATE=40,STEER_MAX=60,STEER_LOCK=.85;
+function steerMissile(m,ms){
+ if(m.t/m.dur>STEER_LOCK)return;if(m.fx===undefined){m.fx=m.x1;m.fy=m.y1}
+ const dx=m.aim[0]-m.fx,dy=m.aim[1]-m.fy,d=Math.hypot(dx,dy);if(d<.3)return;
+ const s=Math.min(d,STEER_RATE*ms/1000);m.fx+=dx/d*s;m.fy+=dy/d*s;
+ const ox=m.fx-m.ox1,oy=m.fy-m.oy1,od=Math.hypot(ox,oy);if(od>STEER_MAX){m.fx=m.ox1+ox/od*STEER_MAX;m.fy=m.oy1+oy/od*STEER_MAX}
+ m.x1=Math.max(0,Math.min(W-1,Math.round(m.fx)));m.y1=Math.max(0,Math.min(H-1,Math.round(m.fy)));
+}
 let units=[],unitAt=new Map(),boats=[],missiles=[],blasts=[],mode=null,hoverTile=-1;
 function isSea(k){return owner[k]===WATER&&!voidT[k]}
 function coastal(i){const n=nbrs(i,NB2);for(let j=0;j<n;j++)if(isSea(NB2[j]))return true;return false}
@@ -523,7 +532,7 @@ function fireMissile(p,i){
  if(tgt<WATER)for(const u of units)if(u.type==='interceptor'&&u.owner===tgt&&u.cd<=0&&(u.x-tx)**2+(u.y-ty)**2<=INTERCEPT_R*INTERCEPT_R){ic=u;break}
  if(ic)ic.cd=INTERCEPT_CD;
  if(g.stats)g.stats.missiles++;
- missiles.push({owner:p.id,x0:best.x,y0:best.y,x1:tx,y1:ty,t:0,dur:1400+Math.sqrt(bd)*10,cut:ic?.7:2,ix:ic?ic.x:0,iy:ic?ic.y:0});
+ missiles.push({owner:p.id,x0:best.x,y0:best.y,x1:tx,y1:ty,ox1:tx,oy1:ty,t:0,dur:1400+Math.sqrt(bd)*10,cut:ic?.7:2,ix:ic?ic.x:0,iy:ic?ic.y:0});
  if(tgt===0&&p.id!==0)alertMe('msl'+missiles.length+'_'+g.t,'missile','Incoming missile from '+p.name+(ic?'. Your interceptor will try to stop it':''),i,0);
  dirty=true;return '';
 }
@@ -595,7 +604,7 @@ function stepMilitary(dt){
   if(b.pos>=b.pts.length-1){boats.splice(k,1);landBoat(b)}
  }
  for(let k=missiles.length-1;k>=0;k--){
-  const m=missiles[k];m.t+=ms;const f=m.t/m.dur;
+  const m=missiles[k];m.t+=ms;if(m.aim)steerMissile(m,ms);const f=m.t/m.dur;
   if(f>=m.cut){missiles.splice(k,1);sfx('intercept');if(g.stats)g.stats.intercepts++;const x=m.x0+(m.x1-m.x0)*f,y=m.y0+(m.y1-m.y0)*f;blasts.push({x,y,r:5,t:performance.now(),air:true,sf:Math.sin(Math.PI*f),dT:Math.hypot(m.x1-m.x0,m.y1-m.y0),ix:m.ix,iy:m.iy});continue}
   if(f>=1){missiles.splice(k,1);if(g.stats)g.stats.hits++;impact(m)}
  }
@@ -1411,7 +1420,7 @@ function end(leader){
  const rows=P.filter(p=>p.placed&&(!p.grey||p.alive)).sort((a,b)=>b.tiles-a.tiles),me=P[0],rank=rows.indexOf(me)+1,bar=winBar();
  const alive=rows.filter(p=>p.alive);let title;
  if(g.watch){const top=rows[0],sec=Math.floor(g.t/1000);$('#end').innerHTML='<h2>'+(alive.length<=1?mpEsc(top.name)+' conquered the map':top.tiles/landTotal*100>=winBar()?mpEsc(top.name)+' wins with '+Math.round(winBar())+'% of the land':mpEsc(top.name)+' leads after '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'))+'</h2><p class="note" style="margin:0 0 6px">'+mpEsc(curMap.name)+' \u00b7 '+(g.battle?'bot battle':'AI-only war')+' \u00b7 '+alive.length+' of '+rows.length+' nations still standing</p>'+(g.stats?'<p class="note" style="margin:0 0 8px;color:var(--gold)">Built: '+Object.entries(g.stats.built).map(([k,v])=>v+' '+k+(v===1?'':'s')).join(', ')+' \u00b7 '+g.stats.missiles+' missiles ('+g.stats.intercepts+' shot down) \u00b7 '+g.stats.trains+' train stops paid '+fmt(g.stats.trainGold)+' gold \u00b7 '+g.stats.elims+' players knocked out</p>':'')+'<table><thead><tr><th>#</th><th>Nation</th><th>Land</th><th>Troops</th></tr></thead><tbody>'+rows.slice(0,10).map((p,k)=>'<tr><td>'+(k+1)+'</td><td><i class="sw" style="background:'+PAL[p.id]+'"></i>'+p.name+(p.alive?'':' (out)')+'</td><td>'+(p.tiles/landTotal*100).toFixed(1)+'%</td><td>'+fmt(p.troops)+'</td></tr>').join('')+'</tbody></table><button class="end-btn" onclick="document.getElementById(\'end\').style.display=\'none\';init()">Play a match</button> <button class="end-btn" onclick="document.getElementById(\'end\').style.display=\'none\';'+(g.battle?'battleMatch(30)':'watchMatch()')+'">Watch another</button>';$('#end').style.display='block';return}
- if(leader&&leader.tiles/landTotal*100>=bar)title=leader===me?'Victory: you control '+Math.round(bar)+'% of the land':'Defeat: '+leader.name+' controls '+Math.round(bar)+'% of the land';
+ if(leader&&leader.tiles/landTotal*100>=bar)title=leader===me?'Victory: you control '+Math.round(bar)+'% of the land':'Defeat: '+mpEsc(leader.name)+' controls '+Math.round(bar)+'% of the land';
  else if(!me.alive)title='Defeat: you were eliminated';
  else if(alive.length===1)title='Victory: last nation standing';
  else title=rows[0]===me?'Time is up: you hold the most land':'Time is up: '+rows[0].name+' holds the most land';
@@ -1769,6 +1778,21 @@ document.querySelectorAll('.dk-presets button').forEach(b=>b.addEventListener('c
 document.querySelectorAll('.cmd[data-mode]').forEach(b=>{const m=b.dataset.mode;if(EMBLEM[m])b.querySelector('.ic').innerHTML=emblemSVG(m)});
 {let v=20;try{v=+localStorage.getItem('mf_send')||20}catch(e){}setSend(v)}
 addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='['||e.key===']')setSend(SEND*100+(e.key===']'?5:-5))});
+// Missile cam: the camera rides your newest missile; point at where you want it to land. V toggles it.
+const GV={on:true,ptr:null,sent:0};
+addEventListener('pointermove',e=>{GV.ptr=[e.clientX,e.clientY]});
+addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='v'||e.key==='V')GV.on=!GV.on});
+function gvMine(){const id=MP_ON&&typeof MP!=='undefined'&&MP&&MP.me!=null?MP.me:0;let b=null;for(const m of missiles)if(m.owner===id&&m.t<m.dur)b=m;return b}
+function gvTick(now){
+ requestAnimationFrame(gvTick);if(!GV.on||!g||g.over)return;const m=gvMine();if(!m)return;
+ const f=Math.min(1,m.t/m.dur),x=m.x0+(m.x1-m.x0)*f,y=m.y0+(m.y1-m.y0)*f;
+ if(cam.z<4)zoomAt(4/cam.z,innerWidth/2,innerHeight/2);
+ let v=view();cam.x+=innerWidth/2-((x+.5)*v.sc+v.ox);cam.y+=innerHeight/2-((y+.5)*v.sc+v.oy);v=view();dirty=true;
+ if(!GV.ptr||f>=STEER_LOCK)return;
+ const ax=(GV.ptr[0]-v.ox)/v.sc,ay=(GV.ptr[1]-v.oy)/v.sc;
+ if(MP_ON){if(now-GV.sent>200&&MP.sock){GV.sent=now;MP.sock.emit('c',{t:'steer',x:ax,y:ay},()=>{})}}else m.aim=[ax,ay];
+}
+if(typeof MF_HEADLESS==='undefined')requestAnimationFrame(gvTick);
 // ===== Multiplayer client =====
 // The server runs the match. This page sends clicks as commands and draws what the server reports.
 // Locally "you" are always nation 0, so ids 0 and your server id are swapped on the way in and out.
