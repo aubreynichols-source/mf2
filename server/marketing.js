@@ -14,7 +14,7 @@ function classify(ref, utm) {
 }
 
 function mount(app, express, dataDir) {
-  fs.mkdirSync(dataDir, { recursive: true });
+  try { fs.mkdirSync(dataDir, { recursive: true }); } catch (e) { console.error('marketing data dir failed', e.code, dataDir); }
   const FILE = path.join(dataDir, 'visits.jsonl');
   const KEY = process.env.MARKETING_KEY || '';
   const clip = (v, n) => String(v || '').slice(0, n);

@@ -47,13 +47,13 @@ accounts.mount(app, express);
 require('./server/oauth').mount(app, express);
 // Waitlist sign-ups (email or phone) with a founder reward choice. Appended to data/waitlist.jsonl.
 const fs = require('fs');
-const WL_DIR = process.env.WAITLIST_DIR || path.join(__dirname, 'data');
+const { DATA_DIR: WL_DIR, ensureDataDir } = require('./server/datadir');
+ensureDataDir();
 const wlHits = new Map();           // ip -> { n, t } simple rate limit
 setInterval(() => { const now = Date.now(); for (const [k, h] of wlHits) if (now - h.t > 60000) wlHits.delete(k); }, 300000).unref();
 // Contacts kept in memory, loaded once at startup, so sign-ups never re-read the whole file.
 const WL_FILE = path.join(WL_DIR, 'waitlist.jsonl');
 const wlSet = new Set();
-try { fs.mkdirSync(WL_DIR, { recursive: true }); } catch (e) { console.error('waitlist dir failed', e); }
 try { for (const l of fs.readFileSync(WL_FILE, 'utf8').split('\n')) { if (!l) continue; try { wlSet.add(JSON.parse(l).contact); } catch (_) {} } } catch (_) {}
 app.post('/api/waitlist', express.json({ limit: '2kb' }), (req, res) => {
   const ip = req.ip || 'x', now = Date.now();

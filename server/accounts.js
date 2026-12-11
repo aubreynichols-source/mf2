@@ -4,7 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const DATA_DIR = process.env.DATA_DIR || process.env.WAITLIST_DIR || path.join(__dirname, '..', 'data');
+const { DATA_DIR } = require('./datadir');
 const FILE = path.join(DATA_DIR, 'accounts.json');
 const SESSION_TTL = 30 * 24 * 3600 * 1000;
 const MAX_USERS = +process.env.MAX_USERS || 200000;
